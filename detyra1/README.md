@@ -1,0 +1,10 @@
+# Assignment 1: Uninformed Search
+
+| Problem | Implementation | Documentation |
+| --- | --- | --- |
+| Social Golfers | DFS with backtracking and additional constructions | [Social Golfers](social_golfers/README.md) |
+| Sudoku Solver | BFS and backtracking; desktop and command-line interfaces | [Sudoku](sudoku/README.md) |
+
+Each problem keeps its implementation and explanation in its own folder.
+Commands in the documentation run from the repository root.
+Future assignment problems should follow the same folder structure.
