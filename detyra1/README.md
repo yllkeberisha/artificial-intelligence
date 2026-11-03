@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Social Golfers | DFS with backtracking and additional constructions | [Social Golfers](social_golfers/README.md) |
 | Sudoku Solver | BFS and backtracking; desktop and command-line interfaces | [Sudoku](sudoku/README.md) |
+| Latin Square | IDDFS and backtracking | [Latin Square](latin_square/README.md) |
 
 Each problem keeps its implementation and explanation in its own folder.
 Commands in the documentation run from the repository root.
