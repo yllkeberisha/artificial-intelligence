@@ -1,116 +1,180 @@
-# Detyra 3 — Latin Square
+# Detyra 3 – Latin Square (Inteligjenca Artificiale)
 
-Një katror latin është një matricë `n × n` me numrat nga 1 deri në `n`, ku secili numër shfaqet saktësisht një herë në çdo rresht dhe kolonë. Programi ndërton një zgjidhje me kërkim të painformuar, pa heuristika.
+Latin Square trajtohet si problem kërkimi: ndërtojmë një tabelë katrore `n × n`, ku numrat nga 1 deri në `n` paraqiten saktësisht një herë në çdo rresht dhe kolonë. Programi përdor backtracking dhe Iterative Deepening Depth First Search (IDDFS), pa heuristika.
 
-## 1. Modeloni problemin
+Për shembull, për `n = 3`, një zgjidhje është:
 
-**Hyrja:** numri i plotë pozitiv `n`.
+```text
+1 2 3
+2 3 1
+3 1 2
+```
 
-**Dalja:** një matricë e vlefshme `n × n`. Nëse arrihet kufiri i nyjeve para gjetjes së saj, raportohet rezultat i panjohur.
+Dalja ka gjithmonë po aq rreshta sa kolona. Ndryshe nga Sudoku, Latin Square nuk ka kufizime për blloqet 3 × 3.
 
-Nuk ka kufizime për blloqe si në Sudoku. Çdo hap shton një rresht; qëllimi është të plotësohen të gjithë rreshtat pa përsëritje në kolona.
+## 1. Modelimi i problemit (Problem Modeling)
 
-## 2. Tregoni reprezentimin e problemit (variabla, domain, etj.)
+Qëllimi është ndërtimi i tabelës duke respektuar rregullat:
 
-Për hyrjen `n >= 1`, kërkohet një matricë `n × n` me simbolet `1..n`.
-Kemi n² variabla, nga një për çdo qelizë. Variabla `X[r,c]` paraqet vlerën në rreshtin `r` dhe kolonën `c`, me
-domain `{1, ..., n}`. Domain do të thotë bashkësia e vlerave që qeliza mund të marrë. Për n=5, çdo qelizë mund të marrë një nga numrat 1,2,3,4,5, nëse nuk përsëritet në rresht ose kolonë. Kufizimet kërkojnë që çdo rresht dhe çdo kolonë
-të përmbajë secilin simbol saktësisht një herë.
+1. Çdo rresht përmban numrat `1..n` pa përsëritje.
+2. Çdo kolonë përmban numrat `1..n` pa përsëritje.
+3. Çdo qelizë përmban një numër të plotë nga 1 deri në `n`.
 
-Në kod, një gjendje është listë rreshtash të plotë. Rreshti i parë fiksohet
-në `1,2,...,n`: çdo katror latin mund të riemërtohet sipas rreshtit të parë,
-prandaj kjo nuk e heq mundësinë e gjetjes së zgjidhjes. Një veprim shton
-një permutacion të `1..n` si rreshtin e radhës, vetëm nëse asnjë vlerë nuk
-përsëritet në kolonën përkatëse. Gjendja përfundimtare ka `n` rreshta.
+**Input:** një numër i plotë pozitiv `n`, që përcakton madhësinë e tabelës.
 
-## 3. Formuloni Objective function
+**Output:** një tabelë e vlefshme `n × n`, ose rezultat i panjohur nëse kërkimi ndërpritet nga kufiri i nyjeve.
 
-Minimizohet `f(S) = qelizat e paplotësuara + vlerat jashtë domain-it +
-çiftet e barabarta në të njëjtin rresht + çiftet e barabarta në të njëjtën
-kolonë`. Vlera `f(S)=0` tregon zgjidhje të vlefshme. Funksioni kontrollon sa larg është tabela nga plotësimi i saktë dhe nuk drejton zgjedhjet e algoritmit; kërkimi i shmang konfliktet gjatë gjenerimit.
+Gjendja fillestare përmban rreshtin `1,2,...,n` dhe zero në qelizat e tjera. Një veprim vendos një numër në qelizën e parë bosh sipas rendit të rreshtave. Gjendja përfundimtare ka të gjitha qelizat të plotësuara pa përsëritje. Pas fiksimit të rreshtit të parë nevojiten `n(n−1)` vendosje.
 
-## 4. Kalkuloni landscape
+Për çdo `n ≥ 1` ekziston një katror latin: mund ta ndërtojmë duke zhvendosur rreshtin `1,2,...,n` me nga një pozicion në çdo rresht pasues. Programi demonstron gjetjen e zgjidhjes përmes kërkimit, prandaj arritja e kufirit të nyjeve nuk është provë e pamundësisë.
 
-Nga një tabelë e pjesshme kalojmë te tjetra duke shtuar një rresht të vlefshëm. Pas
-fiksimit të rreshtit të parë, thellësia është `n-1` dhe faktori maksimal
-i degëzimit është `n!`. Pa kufizimet e kolonave, numri i plotësimeve
-është `(n!)^(n-1)`, ndërsa kufiri i sipërm i nyjeve të pemës është
-`sum((n!)^d for d in 0..n-1)`. Këto janë kufij të hapësirës së kërkimit,
-jo numri i zgjidhjeve të vlefshme. Për `n=5` dalin `120^4 = 207360000`
-plotësime para kontrollit të kolonave dhe `209102521` nyje maksimumi. Programi shfaq
-edhe nyjet e vizituara realisht.
+## 2. Reprezentimi i problemit (Problem Representation)
 
-## 5. Implemento Iterative Deepening Depth First Search (IDDFS) dhe Backtracking
+### Variablat
 
-- **Backtracking** provon rreshtat e lejueshëm në thellësi. Kur një degë
-  dështon, e heq rreshtin dhe provon tjetrin.
-- **IDDFS** ekzekuton DFS me kufi thellësie `0,1,...,n-1`. Në secilin
-  iterim nis përsëri nga rreshti i parë. Kjo përsërit vizita, por përdor
-  vetëm tabelat përgjatë rrugës që po provon. Të gjitha zgjidhjet janë në thellësi
-  `n-1`; IDDFS demonstrohet si algoritëm i veçantë i kërkuar nga detyra.
+Çdo qelizë është një variabël:
 
-Në rastin më të keq, backtracking viziton deri te kufiri i pemës më sipër;
-IDDFS mund t'i rivizitojë nivelet në secilin iterim. Të dyja përdorin
-`O(n²)` memorie për matricën, bashkësitë e kolonave dhe stack-un e kërkimit
-(pa përfshirë numëruesit e mëdhenj të landscape). Arritja e `--max-nodes`
-raportohet si rezultat **i panjohur**, jo si provë e pamundësisë.
+$$X_{r,c},\qquad r,c\in\{1,\ldots,n\}.$$
+
+Gjithsej kemi `n²` variabla. Për `n = 5`, kemi 25 qeliza.
+
+### Domain-i
+
+Bashkësia e vlerave për çdo qelizë është:
+
+$$D(X_{r,c})=\{1,2,\ldots,n\}.$$
+
+Për `n = 5`, qeliza mund të marrë një nga numrat `1,2,3,4,5`, nëse nuk krijon përsëritje në rresht ose kolonë.
+
+### Kufizimet
+
+- **Rreshti:** Çdo numër paraqitet saktësisht një herë.
+- **Kolona:** Çdo numër paraqitet saktësisht një herë.
+- **Vlerat:** Të gjithë numrat janë brenda domain-it `1..n`.
+
+### Reprezentimi në kod
+
+Tabela ruhet si listë listash; `0` shënon një qelizë bosh. Rreshti i parë fiksohet si `1,2,...,n`. Kjo nuk e heq mundësinë e zgjidhjes: simbolet e çdo katrori latin mund të riemërtohen që rreshti i parë të marrë këtë formë.
+
+`row_used` dhe `column_used` ruajnë numrat tashmë të vendosur në çdo rresht dhe kolonë. Qelizat plotësohen nga e majta në të djathtë, rresht pas rreshti. Për secilën provohen numrat `1..n` në rend rritës. Numri refuzohet menjëherë nëse është përdorur në rresht ose kolonë.
+
+Nuk përdoren MRV, renditje sipas numrit të kandidatëve ose heuristika të tjera. Kontrolli i vlefshmërisë thjesht zbaton rregullat e problemit.
+
+## 3. Objective Function (Funksioni objektiv)
+
+Përdorim funksionin:
+
+$$f(S)=E(S)+V(S)+R(S)+C(S).$$
+
+Ku:
+
+- `E(S)` është numri i qelizave të paplotësuara;
+- `V(S)` është numri i vlerave jashtë domain-it;
+- `R(S)` është numri i çifteve me vlera të barabarta në të njëjtin rresht;
+- `C(S)` është numri i çifteve me vlera të barabarta në të njëjtën kolonë.
+
+Objektivi është minimizimi i funksionit deri në:
+
+$$f(S)=0.$$
+
+Kjo do të thotë se tabela është e plotë, të gjitha vlerat janë të lejuara dhe nuk ka përsëritje në rreshta ose kolona.
+
+Për një tabelë `3 × 3` me vetëm rreshtin `1 2 3`, kemi 6 qeliza të paplotësuara dhe asnjë shkelje, prandaj `f(S) = 6`. Pas shtimit të rreshtit të vlefshëm `2 3 1`, vlera bëhet 3. Pas shtimit të `3 1 2`, vlera bëhet 0.
+
+Funksioni `objective()` kontrollon rezultatin; nuk përdoret si heuristikë për renditjen e zgjedhjeve. Kërkimi gjeneron vetëm vendosje që ruajnë vlefshmërinë e tabelës. Qelizat me vlerë `0` numërohen si të paplotësuara, jo si konflikte.
+
+## 4. Kalkulimi i landscape (Hapësira e kërkimit)
+
+Një lidhje në pemën e kërkimit përfaqëson plotësimin e një qelize. Rreshti i parë është fiks, kështu që mbeten `k = n(n−1)` qeliza bosh.
+
+- **Thellësia:** `k = n(n−1)` hapa.
+- **Faktori maksimal i degëzimit:** `n`, sepse provohen numrat `1..n`.
+- **Plotësimet bruto:** `n^k`, para kontrollit të rreshtave dhe kolonave.
+
+$$L_{\text{plotësime}}=n^{n(n-1)}.$$
+
+Në nivelin 0 kemi vetëm gjendjen fillestare. Në nivelin 1 kemi deri në `n` gjendje, në nivelin 2 deri në `n²`, dhe në nivelin `k` deri në `n^k`. Për të përfshirë edhe gjendjet e pjesshme:
+
+$$L_{\text{pemë}}=\sum_{d=0}^{k}n^d.$$
+
+Për `n = 3`, mbeten 6 qeliza: kemi deri në `3⁶ = 729` plotësime bruto dhe `1 + 3 + 9 + 27 + 81 + 243 + 729 = 1093` nyje. Këto nuk janë numra zgjidhjesh të vlefshme: kufizimet eliminojnë shumë mundësi.
+
+`landscape()` llogarit kufijtë bruto. Statistikat raportojnë vizitat reale; IDDFS mund ta vizitojë të njëjtën gjendje në disa iterime.
+
+## 5. Implementimi i IDDFS, Backtracking dhe Hybrid
+
+Të gjitha metodat përdorin të njëjtin kërkim qelizë pas qelize, pa heuristika.
+
+### Backtracking
+
+1. Merr qelizën pasuese në rendin e rreshtave.
+2. Provon numrat nga 1 deri në `n`.
+3. Refuzon numrin nëse përsëritet në rresht ose kolonë.
+4. Vendos numrin, e regjistron në bashkësitë përkatëse dhe vazhdon rekursivisht.
+5. Kur dega dështon, rikthen qelizën në `0`, heq regjistrimet dhe provon numrin tjetër.
+6. Përfundon kur plotësohet tabela ose arrihet kufiri i nyjeve.
+
+Kontrolli kryhet pas çdo qelize, duke shmangur gjenerimin e rreshtave të plotë që do të refuzoheshin që në qelizat e para.
+
+
+### IDDFS
+
+Përsërit kërkimin me kufijtë `0,1,...,k`, ku `k = n(n−1)`. Brenda çdo iterimi përdoret backtracking. Në kufirin 0 shqyrtohet vetëm gjendja fillestare; në kufirin 1 lejohet një vendosje; në kufirin `k` mund të plotësohet tabela.
+
+Kufijtë më të vegjël se `k` nuk mund të japin zgjidhje të plotë dhe shkaktojnë rivizitime. Kjo metodë demonstron iterative deepening, por për këtë problem thellësia e nevojshme dihet paraprakisht.
+
+### Hybrid: kufiri automatik i thellësisë me Backtracking
+
+Në ekzekutim jepen vetëm madhësia `n` dhe metoda. Hybrid cakton automatikisht kufirin fillestar `k = n(n−1)`, sepse rreshti i parë është fiks dhe dihet saktësisht sa qeliza mbeten.
+
+Kështu kërkimi nis me thellësinë e plotë dhe përdor backtracking qelizë pas qelize. Nuk kryen iterime të panevojshme me kufij më të vegjël. Me këtë konfigurim, Hybrid sillet njësoj si backtracking; metoda `iddfs` ruan rritjen standarde të kufirit nga 0 deri në `k`.
+
+Kufiri nxirret nga madhësia e tabelës; nuk përdoren heuristika për zgjedhjen e qelizave ose renditjen e numrave.
+
+### Kompleksiteti kohor
+
+Me `b = n` dhe `k = n(n−1)`, numri i nyjeve në rastin më të keq është `O(n^k)` për `n ≥ 2`. Çdo nyje e brendshme provon deri në `n` numra dhe kontrollet në bashkësi kanë kosto mesatare konstante. Duke numëruar të gjitha provat përgjatë pemës, kufiri kohor mbetet:
+
+$$T=O(n^k)=O\left(n^{n(n-1)}\right).$$
+
+IDDFS përsërit nivelet e cekëta, por shuma gjeometrike e punës ruan të njëjtin kufi asimptotik. Edhe Hybrid ka këtë kufi; koha praktike varet nga iterimet e metodës dhe nga sa shpejt gjendet zgjidhja e parë. Për `n = 1`, zgjidhja është menjëherë `[1]`.
+
+### Kompleksiteti hapësinor
+
+Të gjitha metodat përdorin **`O(n²)` memorie ndihmëse** për tabelën, bashkësitë e rreshtave dhe kolonave dhe deri në `n(n−1)+1` korniza rekursive. Ndryshimet bëhen në të njëjtën tabelë dhe zhbëhen gjatë kthimit prapa; nuk ruhet një kopje e plotë në çdo nivel.
+
+Kjo analizë nuk përfshin numrat e mëdhenj të raportimit të landscape. Për madhësi shumë të mëdha, rekursioni mund të arrijë kufirin e Python-it.
+
+### Rezultatet e verifikuara
+
+Të tri metodat u verifikuan për `n = 1..5`, me `validate() = True` dhe `objective = 0`. U kontrolluan edhe hapat që nuk e ndajnë saktësisht thellësinë përfundimtare dhe ndërprerja nga kufiri i nyjeve.
+
+Në matjet lokale me Hybrid në thellësinë e plotë:
+
+- **`n = 10`:** Zgjidhje e vlefshme me 1 455 nyje, rreth 0.005 sekonda.
+- **`n = 15`:** Arriti kufirin prej 10 000 000 nyjesh pa zgjidhje, rreth 24.7 sekonda.
+
+Kohët varen nga kompjuteri dhe ngarkesa. Arritja e limitit nuk provon pamundësinë e zgjidhjes.
 
 ## Ekzekutimi
 
-Nga dosja `artificial-intelligence`:
+Nga dosja `artificial-intelligence`, me Python 3.10 ose më të ri:
 
 ```powershell
+# Backtracking
 python detyra1/latin_square/latin_square.py 5 --method backtracking
+
+# IDDFS standard
 python detyra1/latin_square/latin_square.py 5 --method iddfs
-python detyra1/latin_square/latin_square.py 1
+
+# Hybrid: thellësia caktohet automatikisht
+python detyra1/latin_square/latin_square.py 5 --method hybrid
+python detyra1/latin_square/latin_square.py 10 --method hybrid
+python detyra1/latin_square/latin_square.py 15 --method hybrid
 ```
 
-Rezultati për `n=5` përmban pesë rreshta; shembulli në përshkrimin e
-detyrës paraqet vetëm katër. Çdo dalje e vlefshme mund të ndryshojë nga
-ajo e shembullit.
+Për përdorimin e zakonshëm mjaftojnë `n` dhe `--method`. Kufiri standard prej 10 000 000 nyjesh ndryshohet me `--max-nodes` dhe vlen për të gjitha iterimet së bashku. Arritja e tij raportohet si `limit_reached (unknown)`.
 
-## Krahasimi me referencën
+## Struktura e skedarëve
 
-Referenca përdor hapa që plotësojnë një qelizë. Kështu një tabelë bosh ka thellësi zgjidhjeje `n²`. Skedari i saj `hybrid.py` realizon IDDFS duke thirrur backtracking me kufi thellësie gjithnjë më të madh.
-
-Në këtë implementim, një hap plotëson një rresht të tërë dhe rreshti i parë është fiks. Prandaj thellësia është `n−1`. Funksioni `solve(..., method="iddfs")` thërret `search(limit)` me kufijtë `0,1,...,n−1`; `search()` përdor backtracking për të zhbërë rreshtin dhe vlerat e regjistruara në kolona. IDDFS dhe backtracking janë kështu të kombinuara në të njëjtin kërkim. Opsioni `backtracking` e kryen kërkimin vetëm një herë, me kufirin e plotë.
-
-Rreshtat provohen në rend fiks. Permutacion do të thotë një renditje e numrave: për shembull, për n=3 kemi 1,2,3 ose 1,3,2. Rreshti i parë vendoset 1,2,...,n sepse emrat e numrave mund të ndërrohen pa prishur rregullat. Kjo nuk vlerëson se cila zgjedhje është më premtuese.
-
-## Rezultatet e verifikuara
-
-Të dyja metodat u testuan për `n = 1, 2, 3, 4, 5`. Në çdo rast rezultati kaloi `validate()` dhe kishte `objective = 0`. U verifikua edhe raportimi i ndërprerjes nga kufiri i nyjeve.
-
-Për `n=5`, IDDFS vizitoi 2 589 nyje në 5 iterime; backtracking vizitoi 5 nyje në një iterim. Numëruesit përfshijnë gjendjen fillestare me rreshtin e parë fiks. IDDFS riviziton gjendjet gjatë rritjes së kufirit, prandaj mund të kërkojë më shumë punë.
-
-Dalja e verifikuar për `n=5`:
-
-```text
-1 2 3 4 5
-2 1 4 5 3
-3 4 5 1 2
-4 5 2 3 1
-5 3 1 2 4
-```
-
-Çdo rresht dhe kolonë përmban numrat 1–5 saktësisht një herë. Dalja nuk ka nevojë të jetë identike me shembullin e detyrës.
-
-## Shpjegimi i termave
-
-| Termi | Kuptimi i thjeshtë |
-| --- | --- |
-| Variabël | Një pjesë e zgjidhjes së cilës duhet t’i caktojmë vlerë |
-| Domain | Bashkësia e vlerave që një variabël mund të marrë |
-| Kufizim | Një rregull që zgjidhja duhet ta respektojë |
-| Gjendje | Zgjidhja e pjesshme ose e plotë në një moment të kërkimit |
-| Veprim | Një hap që plotëson një pjesë të zgjidhjes |
-| Nyje | Një gjendje e vizituar gjatë kërkimit |
-| Degë | Një varg zgjedhjesh që algoritmi po provon |
-| Thellësi | Numri i hapave nga gjendja fillestare |
-| Faktori i degëzimit | Numri i zgjedhjeve pasuese nga një gjendje |
-| Kufiri i sipërm | Një numër që rezultati nuk mund ta tejkalojë; mund të jetë më i vogël |
-| Landscape | Hapësira e mundësive që mund të shqyrtojë kërkimi |
-| Objective function | Funksioni që shpreh qëllimin ose mat nëse zgjidhja është plotësuar saktë |
-| Backtracking | Kthimi prapa për ta zhbërë një zgjedhje dhe për të provuar tjetrën |
-| Heuristikë | Një rregull vlerësimi që i jep përparësi një zgjedhjeje si më premtuese; këtu nuk përdoret |
-
+`latin_square.py` përmban backtracking, IDDFS dhe Hybrid, funksionet `objective()`, `landscape()` dhe `validate()`, si dhe ndërfaqen e terminalit.

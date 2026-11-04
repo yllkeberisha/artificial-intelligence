@@ -1,51 +1,29 @@
-# Artificial Intelligence
+# Inteligjenca Artificiale - Detyrat
 
-Coursework organized by assignment, with one folder per problem.
+<table>
+  <tr>
+    <td>
+      <img src="assets/uni-logo.png" alt="University Logo" width="200">
+    </td>
+    <td>
+      <h2>UNIVERSITETI I PRISHTINËS “HASAN PRISHTINA”</h2>
+      <p><strong>Fakulteti i Inxhinierisë Elektrike dhe Kompjuterike</strong></p>
+      <p><strong>Departamenti:</strong> Inxhinieri Kompjuterike dhe Softuerike</p>
+      <p><strong>Kodra e Diellit, p.n. - 10000 Prishtinë, Kosova</strong></p>
+    </td>
+  </tr>
+</table>
 
-## Repository structure
+---
 
-```text
-artificial-intelligence/
-|-- .gitignore
-|-- README.md
-`-- detyra1/
-    |-- README.md
-    |-- social_golfers/
-    |   |-- README.md
-    |   `-- social_golfers.py
-    `-- sudoku/
-        |-- README.md
-        |-- main.py
-        |-- sudoku_board.py
-        |-- sudoku_controller.py
-        |-- sudoku_solver.py
-        `-- sudoku_ui.py
-```
+## Detajet e lëndës
 
-## Requirements
+- **Inteligjenca Artificiale**
+- **Prof. Dr. Avni Rexhepi**
+- **Asst. MSc. Adrian Ymeri**
+- **Niveli:** Master
+- **Viti akademik:** 2026/2027
 
-Python 3.10 or newer. The Sudoku desktop interface also needs Tkinter,
-which is included with standard Python installations on Windows.
-No third-party Python packages or Docker setup are required.
-
-## Run from the repository root
-
-Sudoku desktop application:
-
-```powershell
-python detyra1/sudoku/main.py
-```
-
-Sudoku command-line solver:
-
-```powershell
-python detyra1/sudoku/sudoku_solver.py --level hard --method bfs
-```
-
-Social Golfers:
-
-```powershell
-python detyra1/social_golfers/social_golfers.py --groups 4 --size 3 --weeks 4 --method dfs
-```
-
-See [Assignment 1](detyra1/README.md) for the problem index and documentation.
+---
+## Punoi
+Yllkë Berisha

@@ -10,61 +10,66 @@ Shembull i një jave të vlefshme:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 0,1,2,3 | 4,5,22,23 | 6,7,20,21 | 8,25,26,27 | 9,10,11,24 | 12,13,15,30 | 14,28,29,31 | 16,17,18,19 |
 
-Për demonstrim mjafton të synohen 5–7 javë. Kufiri teorik 10 shpjegon matematikën e problemit; nuk është rezultat që duhet patjetër të arrihet gjatë demonstrimit. Numri i javëve të raportuara duhet të jetë ai që programi ka gjetur dhe verifikuar.
+## 1. Analiza teorike: sa javë mund të luajnë dhe pse?
 
-## 1. Modeloni problemin
+Le të jenë `w` numri i javëve, `g` numri i grupeve, `p` numri i lojtarëve në grup dhe `n = g × p` numri total i lojtarëve. Supozojmë `g ≥ 1` dhe `p ≥ 2`, sikurse implementimi.
 
-Përcaktojmë:
+Çdo lojtar takon `p−1` lojtarë të tjerë brenda një jave. Meqë nuk lejohen përsëritje, pas `w` javësh ai duhet të ketë takuar `w(p−1)` lojtarë të ndryshëm. Gjithsej ka vetëm `n−1` lojtarë të tjerë, prandaj:
 
-- `w`: numri i javëve;
-- `g`: numri i grupeve për javë;
-- `p`: numri i lojtarëve në grup;
-- `n = g × p`: numri total i lojtarëve.
+$$w(p-1)\leq n-1 \quad\Longrightarrow\quad w\leq\left\lfloor\frac{n-1}{p-1}\right\rfloor.$$
 
-Një orar është i vlefshëm kur çdo javë përmban saktësisht `g` grupe me nga `p` lojtarë, çdo lojtar luan saktësisht një herë në javë dhe asnjë çift lojtarësh nuk luan së bashku më shumë se një herë gjatë gjithë orarit.
+Për 32 lojtarë në 8 grupe me nga 4:
 
-Gjendja fillestare konceptuale është orari bosh. Një veprim shton një grup të vlefshëm në javën aktuale. Kur plotësohen të gjitha grupet, kërkimi vazhdon në javën tjetër. Gjendja përfundimtare për objektivin e fiksuar përmban `w` javë të plota.
+$$w\leq\left\lfloor\frac{32-1}{4-1}\right\rfloor=\left\lfloor\frac{31}{3}\right\rfloor=10.$$
 
-Çdo grup gjeneron çifte sipas formulës:
+**Pra, mund të luajnë më së shumti 10 javë.** Në 10 javë secili lojtar do të takonte 30 lojtarë të ndryshëm; në 11 javë do t'i duheshin 33, megjithëse janë vetëm 31 të tjerë. Kjo provon se 11 javë janë të pamundura. Për të provuar që maksimumi është pikërisht 10, duhet edhe një orar i vlefshëm me 10 javë: kufiri i sipërm, i vetëm, nuk provon arritshmërinë e tij.
+
+### Llogaritja përmes çifteve
+
+Numri i mënyrave për të zgjedhur `y` elemente nga `x` është:
 
 $$\binom{x}{y}=\frac{x!}{y!(x-y)!}.$$
 
-Një kusht i nevojshëm për ekzistencën e orarit është:
+Çdo grup prodhon `C(p,2)` çifte. Në një javë kemi `g C(p,2)` takime çiftesh, ndërsa gjithsej ekzistojnë `C(n,2)` çifte të ndryshme. Kushti i nevojshëm është:
 
-$$w g\binom{p}{2}\leq\binom{n}{2}.$$
+$$wg\binom{p}{2}\leq\binom{n}{2}.$$
 
-Për më shumë se një javë duhet gjithashtu `p ≤ g`: lojtarët e një grupi të javës së parë duhet të vendosen në grupe të ndryshme në javën e dytë. Këto janë kushte të nevojshme; plotësimi i tyre nuk provon vetvetiu ekzistencën e një orari.
+Duke përdorur `n = gp`, marrim sërish `w(p−1) ≤ n−1`.
 
-Për 32 lojtarë, 8 grupe dhe 4 javë kemi 496 çifte të mundshme dhe `4 × 8 × 6 = 192` takime çiftesh. Meqë `192 ≤ 496`, ky rast nuk përjashtohet nga kufiri; një orar konkret i vlefshëm dëshmon realizueshmërinë.
+| Javët | Takimet e çifteve | Çiftet në dispozicion | Përfundimi nga kufiri |
+| --- | --- | --- | --- |
+| 4 | `4 × 8 × 6 = 192` | `C(32,2) = 496` | Nuk përjashtohet; nevojitet orar i vlefshëm |
+| 10 | `10 × 8 × 6 = 480` | `496` | Nuk përjashtohet; nevojitet orar i vlefshëm |
+| 11 | `11 × 8 × 6 = 528` | `496` | E pamundur, sepse `528 > 496` |
 
-Për 11 javë do të duheshin `11 × 8 × 6 = 528` takime çiftesh. Meqë `528 > 496`, ky rast është i pamundur.
+Për më shumë se një javë nevojitet edhe **`p ≤ g`**. Të gjithë `p` lojtarët e një grupi duhet të kalojnë në grupe të ndryshme javën pasuese; për këtë duhen të paktën `p` grupe. Këto kushte janë të nevojshme, por nuk mjaftojnë vetë për të garantuar një zgjidhje për çdo konfigurim.
 
-## 2. Tregoni reprezentimin e problemit (variabla, domain, etj.)
+## 2. Modelimi i problemit
+
+Problemin e modelojmë si problem të përmbushjes së kufizimeve (CSP). Kërkojmë një orar me `w` javë, ku:
+
+1. Çdo javë përmban saktësisht `g` grupe.
+2. Çdo grup ka saktësisht `p` lojtarë.
+3. Çdo lojtar merr pjesë saktësisht një herë në çdo javë.
+4. Çdo çift lojtarësh paraqitet bashkë në më së shumti një grup gjatë gjithë orarit.
+
+Gjendja fillestare konceptuale është orari bosh. Një gjendje gjatë kërkimit përmban javët e përfunduara, grupet e javës aktuale dhe çiftet tashmë të përdorura. Një veprim shton një grup të vlefshëm nga lojtarët ende të pacaktuar atë javë. Kur java plotësohet, kërkimi vazhdon në javën tjetër. Gjendja qëllim përmban `w` javë të plota që plotësojnë të gjitha kufizimet.
+
+## 3. Reprezentimi i problemit: variablat dhe domain-i
 
 Bashkësia e lojtarëve është:
 
 $$P=\{0,1,\ldots,n-1\}.$$
 
-Variabla matematikore `X[t,k]` përfaqëson grupin `k` të javës `t`. Domain-i i saj është bashkësia e të gjitha nënbashkësive me `p` lojtarë:
+**Variabla:** `X[t,k]` përfaqëson grupin `k` të javës `t`. 
+
+**Domain-i:** Bashkësia e të gjitha nënbashkësive me `p` lojtarë:
 
 $$D=\{A\subseteq P:|A|=p\}.$$
 
-Për çdo javë, grupet janë pa mbivendosje dhe bashkimi i tyre është `P`. Për çdo çift lojtarësh, numri i grupeve në gjithë orarin ku ata paraqiten bashkë është më së shumti një. Ky është përshkrimi matematikor; algoritmi i implementuar është DFS me backtracking pa heuristika.
+**Kushtëzimet:** Për çdo javë, grupet janë pa mbivendosje dhe bashkimi i tyre është `P`. Për çdo çift lojtarësh, numri i grupeve në gjithë orarin ku ata paraqiten bashkë është më së shumti një. Ky është përshkrimi matematikor; algoritmi i implementuar është DFS me backtracking pa heuristika.
 
-Në kod përdoren:
-
-| Elementi | Reprezentimi |
-| --- | --- |
-| Orari | `schedule`: listë javësh |
-| Java në ndërtim | `current`: listë grupesh |
-| Grupi | Tuple me identifikuesit e lojtarëve |
-| Lojtarët e pacaktuar këtë javë | `remaining` |
-| Çiftet e përdorura | `used`: një bitmask për çdo lojtar |
-| Orari më i gjatë i gjetur | `best`: kopje e javëve të përfunduara |
-
-Bitmask është një numër që përdor shifrat binare 0 dhe 1 për të shënuar cilët lojtarë janë takuar. Kjo shërben për kontroll të shpejtë të çifteve; nuk vlerësojnë cilën degë duhet ta preferojë kërkimi.
-
-## 3. Formuloni Objective function
+## 4. Objective function
 
 Objektivi është të maksimizohet numri i javëve të vlefshme:
 
@@ -72,17 +77,11 @@ $$\max W$$
 
 nën kufizimet e përshkruara më sipër. Për një numër të fiksuar `w`, detyra është të gjendet një orar me `w` javë pa shkelje.
 
-Çdo lojtar takon `p−1` lojtarë të rinj çdo javë, nga gjithsej `n−1` lojtarë të tjerë. Prandaj:
-
-$$W\leq\left\lfloor\frac{n-1}{p-1}\right\rfloor.$$
-
-Për rastin tonë:
-
-$$W\leq\left\lfloor\frac{31}{3}\right\rfloor=10.$$
+Për një orar të vlefshëm `S`, funksioni objektiv është `f(S) = |S|`, ku `|S|` është numri i javëve të plota. Synojmë të gjejmë orarin me vlerën më të madhe të këtij funksioni. Për rastin `g = 8, p = 4`, kufiri teorik i nxjerrë më sipër është 10 javë.
 
 Programi, si parazgjedhje, synon këtë kufi dhe ruan orarin më të gjatë të gjetur. Ky objektiv nuk përdoret si heuristikë për renditjen e degëve. Gjetja e një orari me 10 javë do të provonte maksimumin. Nëse kërkimi ndërpritet nga kufiri kohor ose i nyjeve, rezultati është vetëm më i miri i gjetur, jo domosdoshmërisht maksimumi.
 
-## 4. Kalkuloni landscape
+## 5. Landscape: hapësira e kërkimit
 
 Këtu me landscape përshkruajmë hapësirën e orareve kandidate. Nuk përdorim kërkim lokal ose funksion heuristik.
 
@@ -108,7 +107,7 @@ $$\left(59\,287\,247\,761\,257\,140\,625\right)^7.$$
 
 Kjo llogaritje ende përfshin orare me çifte të përsëritura ndërmjet javëve. DFS refuzon grupet e pavlefshme dhe shmang renditjet ekuivalente të grupeve. Prandaj numri real i nyjeve të vizituara ndryshon nga madhësia bruto e hapësirës. Funksioni `landscape()` llogarit `L` dhe `L^w`.
 
-## 5. Implemento Depth First Search (DFS) me Backtracking
+## 6. Implementimi: Depth First Search (DFS) me Backtracking
 
 Implementimi ndodhet në [social_golfers.py](social_golfers.py), te funksioni `dfs_schedule()`.
 
@@ -146,28 +145,38 @@ Kufijtë standardë janë 30 sekonda dhe 1 milion nyje. Rritja e tyre nuk garant
 
 Funksioni `validate()` kontrollon madhësitë e grupeve, pjesëmarrjen e çdo lojtari saktësisht një herë në javë dhe mungesën e çifteve të përsëritura.
 
-Versioni aktual pa heuristika u testua për dy javë dhe dha `Valid: True`, me 9 nyje të vizituara. Një version i mëparshëm gjeti 7 javë duke përdorur MRV dhe renditje të rastësishme; ai rezultat nuk i atribuohet versionit aktual. Nuk pretendohet rezultat prej 7 javësh në 7 sekonda pa një matje të verifikueshme për këtë kod.
+Në testimin e implementimit aktual, kërkimi për 2 javë dha `Valid: True`, me 9 nyje të vizituara. Një ekzekutim me objektiv 10 javë dhe kufi kohor 5 sekonda gjeti 5 javë të vlefshme. Ky rezultat dëshmon një orar me 5 javë; nuk provon maksimumin. Numri i nyjeve të vizituara brenda një kufiri kohor varet nga kompjuteri.
 
-### Kompleksiteti
+### Kompleksiteti kohor
 
-Kërkimi ka rritje kombinatorike dhe, në rastin më të keq, kohë eksponenciale në thellësinë e pemës. Me `r` lojtarë të pacaktuar, një grup që përmban lojtarin fiks ka deri në `C(r−1,p−1)` zgjedhje. Ruajtja e historikut të çifteve kërkon `O(n²)` bitë; orari ruan `O(w n)` identifikues lojtarësh. Stack-u rekursiv dhe listat e përkohshme kërkojnë gjithashtu memorie, por DFS nuk ruan gjithë pemën e kërkimit.
+Me `r` lojtarë ende të pacaktuar, algoritmi fikson lojtarin më të vogël dhe zgjedh `p−1` shokët e tij. Numri maksimal i grupeve kandidate në atë hap është:
 
-## Shpjegimi i termave
+$$b(r)=\binom{r-1}{p-1}.$$
 
-| Termi | Kuptimi i thjeshtë |
+Një kufi i përgjithshëm për faktorin e degëzimit është `b = C(n−1,p−1)`. Meqë java e parë fiksohet, mbeten `d = (w−1)g` vendosje grupesh. Për `b > 1`, pema e zgjedhjeve ka deri në `O(b^d)` nyje; kalimet ndërmjet javëve nuk ndryshojnë natyrën eksponenciale të kërkimit.
+
+Ka edhe punë për gjenerimin e kandidatëve. Në një thirrje, një kufi konservativ për numrin e prefikseve të grupeve që mund të shqyrtohen është:
+
+$$A=\sum_{k=0}^{p-1}\binom{n-1}{k}.$$
+
+Filtrimi i listave për secilin prefiks kushton deri në `O(n)`. Regjistrimi dhe zhbërja e çifteve të një grupi kushtojnë `O(p²)`, krijimi i listës së lojtarëve të mbetur `O(n)`, ndërsa kopjimi i orarit më të mirë deri në `O(wn)`. Një kufi i sipërm konservativ, duke i trajtuar operacionet mbi bitmask si konstante, është:
+
+$$T=O\left((nA+p^2+wn)\sum_{i=0}^{d}b^i\right).$$
+
+Për `b > 1`, kjo bëhet `O((nA+p²+wn)b^d)`. Formula me shumën mbulon edhe rastin `b = 1`. Ky është kufi i gjerë i rastit më të keq, jo parashikim i kohës praktike. Kontrollet e çifteve eliminojnë shumë degë, por nuk e heqin rritjen kombinatorike. Për `n = 32, p = 4`, kufiri i degëzimit është `C(31,3) = 4495`; për objektiv 10 javë kemi `d = 72` vendosje grupesh pas javës së parë.
+
+Në Python, bitmask përdor numra të plotë me gjatësi të ndryshueshme. Për `n` të madh, operacionet mbi ta varen edhe nga numri i fjalëve makinerike që duhen për `n` bitë; prandaj supozimi i kostos konstante është thjeshtim i analizës.
+
+### Kompleksiteti hapësinor
+
+DFS ruan vetëm degën aktive, por ky implementim mban edhe listat e kandidatëve të gjeneratorëve të pezulluar:
+
+| Struktura | Hapësira |
 | --- | --- |
-| Variabël | Një pjesë e zgjidhjes së cilës duhet t’i caktojmë vlerë |
-| Domain | Bashkësia e vlerave që një variabël mund të marrë |
-| Kufizim | Një rregull që zgjidhja duhet ta respektojë |
-| Gjendje | Zgjidhja e pjesshme ose e plotë në një moment të kërkimit |
-| Veprim | Një hap që plotëson një pjesë të zgjidhjes |
-| Nyje | Një gjendje e vizituar gjatë kërkimit |
-| Degë | Një varg zgjedhjesh që algoritmi po provon |
-| Thellësi | Numri i hapave nga gjendja fillestare |
-| Faktori i degëzimit | Numri i zgjedhjeve pasuese nga një gjendje |
-| Kufiri i sipërm | Një numër që rezultati nuk mund ta tejkalojë; mund të jetë më i vogël |
-| Landscape | Hapësira e mundësive që mund të shqyrtojë kërkimi |
-| Objective function | Funksioni që shpreh qëllimin ose mat nëse zgjidhja është plotësuar saktë |
-| Backtracking | Kthimi prapa për ta zhbërë një zgjedhje dhe për të provuar tjetrën |
-| Heuristikë | Një rregull vlerësimi që i jep përparësi një zgjedhjeje si më premtuese; këtu nuk përdoret |
+| `used`: `n` bitmask me deri në `n` bitë secila | `O(n²)` bitë |
+| `schedule` dhe `best` | `O(wn)` referenca/identifikues |
+| Kornizat aktive të `search()` | `O(wg)` korniza |
+| Listat e kandidatëve dhe prefikset e `extend_group()` | Deri në `O(pn)` referenca për vendosje aktive grupi |
+| Çiftet e grupit për zhbërje | `O(p²)` për vendosje aktive grupi |
 
+Me deri në `O(wg)` vendosje aktive, një kufi konservativ për të dhënat ndihmëse është `O(wg(pn+p²)+wn)` fjalë/referenca, krahas `O(n²)` bitëve të historikut. Meqë `p ≤ n` dhe `gp = n`, pjesa e referencave thjeshtohet në **`O(wn²)`**. Ky kufi përfshin listat e përkohshme të kodit konkret; vetëm orari dhe historiku do të kërkonin më pak memorie. Nuk ruhet e gjithë pema eksponenciale e kërkimit.

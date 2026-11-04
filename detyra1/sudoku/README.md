@@ -19,13 +19,11 @@ Gjendja fillestare është tabela hyrëse. Një veprim vendos një numër të le
 
 ### Nivelet e përfshira
 
-| Niveli | Numra fillestarë | Qeliza bosh |
-| --- | ---: | ---: |
-| Easy | 30 | 51 |
-| Medium | 36 | 45 |
-| Hard | 28 | 53 |
+- **Easy:** 36 numra fillestarë dhe 45 qeliza bosh.
+- **Medium:** 30 numra fillestarë dhe 51 qeliza bosh.
+- **Hard:** 28 numra fillestarë dhe 53 qeliza bosh.
 
-Emërtimet identifikojnë shembujt e paracaktuar; nuk janë klasifikim automatik i vështirësisë. Vështirësia varet edhe nga vendosja e numrave dhe mënyra e kërkimit. Në këta shembuj, tabela Medium ka më pak qeliza bosh dhe zgjidhet më shpejt nga programi sesa Easy. Ndërfaqja lejon edhe futjen e një tabele personale.
+Të gjitha nivelet kanë 9 rreshta dhe 9 kolona. Në shembujt e zgjedhur, numri i qelizave bosh rritet nga Easy te Medium dhe Hard, sikurse numri i nyjeve të vizituara nga BFS dhe backtracking. Vështirësia nuk përcaktohet vetëm nga numri i qelizave bosh: ajo varet edhe nga vendosja e numrave dhe metoda e zgjidhjes. Emërtimet janë për këta shembuj, jo klasifikim automatik i çdo tabele. Ndërfaqja lejon edhe futjen e një tabele personale.
 
 ## 2. Reprezentimi i problemit (Problem Representation)
 
@@ -104,21 +102,26 @@ Nëse tabela fillestare ka `k` qeliza bosh:
 
 $$L_{\text{plotësime}}=9^k.$$
 
+Çdo nivel i pemës tregon sa qeliza bosh janë plotësuar:
+
+1. **Niveli 0:** Nuk është plotësuar asnjë qelizë; kemi vetëm tabelën fillestare, pra **1 gjendje**.
+2. **Niveli 1:** Plotësojmë qelizën e parë bosh me një nga numrat 1–9, pra kemi deri në **9 gjendje**.
+3. **Niveli 2:** Nga secila prej atyre 9 gjendjeve, qeliza e dytë ka deri në 9 zgjedhje. Kemi deri në **9 × 9 = 81 gjendje**.
+4. **Niveli `k`:** Pas plotësimit të `k` qelizave, kemi deri në **`9^k` gjendje**.
+
+Për dy qeliza bosh, kombinimet bruto janë `(1,1), (1,2), …, (9,9)`, gjithsej 81. Nëse qelizat ndajnë një rresht, kombinimi `(1,1)` nuk lejohet. Prandaj themi “deri në”: kufizimet eliminojnë shumë degë.
+
+`9^k` numëron vetëm plotësimet në nivelin e fundit. Për të numëruar edhe gjendjen fillestare dhe tabelat e pjesshme, mbledhim të gjitha nivelet: `1 + 9 + 9² + … + 9^k`. Kjo është një shumë gjeometrike me raport 9. Për shembull, me dy qeliza bosh kemi deri në 81 plotësime, por deri në `1 + 9 + 81 = 91` nyje në gjithë pemën.
+
 Kufiri i sipërm i numrit të nyjeve në pemë është:
 
 $$L_{\text{pemë}}=\sum_{d=0}^{k}9^d=\frac{9^{k+1}-1}{8}.$$
 
 | Niveli | k | Caktime bruto 9^k |
 | --- | ---: | ---: |
-| Easy | 51 | Afërsisht 4.64 × 10^48 |
-| Medium | 45 | Afërsisht 8.73 × 10^42 |
+| Easy | 45 | Afërsisht 8.73 × 10^42 |
+| Medium | 51 | Afërsisht 4.64 × 10^48 |
 | Hard | 53 | Afërsisht 3.76 × 10^50 |
-
-Një kufi më i ngushtë për caktimet e plota merret nga produkti i numrit të kandidatëve fillestarë të secilës qelizë bosh:
-
-$$L_{\text{domain}}=\prod_{i\text{ bosh}}|D_i^{\text{lejuar}}|.$$
-
-Ky produkt ende përfshin kombinime që mund të bien në konflikt mes tyre. Asnjë nga këto formula nuk jep numrin e saktë të zgjidhjeve të vlefshme. Funksioni `landscape()` llogarit kufijtë; statistikat e kërkimit raportojnë veçmas nyjet reale të vizituara.
 
 ## 5. Implementimi i Breadth First Search (BFS) dhe Backtracking
 
@@ -182,8 +185,8 @@ Gjatë një ekzekutimi lokal, të tri tabelat u zgjidhën nga të dyja metodat, 
 
 | Niveli | Nyje BFS | Koha BFS | Nyje backtracking | Koha backtracking |
 | --- | ---: | ---: | ---: | ---: |
-| Easy | 4 632 | 0.057 s | 4 209 | 0.036 s |
-| Medium | 69 | 0.002 s | 55 | 0.001 s |
+| Easy | 69 | 0.002 s | 55 | 0.001 s |
+| Medium | 4 632 | 0.057 s | 4 209 | 0.036 s |
 | Hard | 22 919 | 0.208 s | 19 023 | 0.145 s |
 
 Kohët janë matje të një ekzekutimi dhe ndryshojnë sipas kompjuterit dhe ngarkesës.
@@ -221,23 +224,3 @@ Kufiri në ndërfaqe është 100 000 nyje; në terminal është 1 000 000 si par
 | `sudoku_solver.py` | BFS, backtracking, Hybrid, objective dhe landscape |
 | `sudoku_controller.py` | Koordinimi ndërmjet ndërfaqes dhe kërkimit |
 | `sudoku_ui.py` | Ndërfaqja grafike Tkinter |
-
-## Shpjegimi i termave
-
-| Termi | Kuptimi i thjeshtë |
-| --- | --- |
-| Variabël | Një pjesë e zgjidhjes së cilës duhet t’i caktojmë vlerë |
-| Domain | Bashkësia e vlerave që një variabël mund të marrë |
-| Kufizim | Një rregull që zgjidhja duhet ta respektojë |
-| Gjendje | Zgjidhja e pjesshme ose e plotë në një moment të kërkimit |
-| Veprim | Një hap që plotëson një pjesë të zgjidhjes |
-| Nyje | Një gjendje e vizituar gjatë kërkimit |
-| Degë | Një varg zgjedhjesh që algoritmi po provon |
-| Thellësi | Numri i hapave nga gjendja fillestare |
-| Faktori i degëzimit | Numri i zgjedhjeve pasuese nga një gjendje |
-| Kufiri i sipërm | Një numër që rezultati nuk mund ta tejkalojë; mund të jetë më i vogël |
-| Landscape | Hapësira e mundësive që mund të shqyrtojë kërkimi |
-| Objective function | Funksioni që shpreh qëllimin ose mat nëse zgjidhja është plotësuar saktë |
-| Backtracking | Kthimi prapa për ta zhbërë një zgjedhje dhe për të provuar tjetrën |
-| Heuristikë | Një rregull vlerësimi që i jep përparësi një zgjedhjeje si më premtuese; këtu nuk përdoret |
-
