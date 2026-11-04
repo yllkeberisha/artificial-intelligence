@@ -1,170 +1,243 @@
-# Zgjidhja e Sudokut
+# Detyra 2 – Sudoku Solver (Inteligjenca Artificiale)
 
-Sudoku është një tabelë 9×9 e ndarë në nëntë blloqe 3×3. Qelizat bosh
-plotësohen me shifrat 1–9, duke ruajtur numrat e dhënë në fillim.
+Sudoku trajtohet si problem kërkimi: nga një tabelë pjesërisht e plotësuar, kërkojmë një tabelë të plotë që respekton rregullat. Programi ofron tri tabela të paracaktuara, Easy, Medium dhe Hard, si dhe metoda të painformuara kërkimi, pa heuristika.
 
-- Çdo rresht duhet të përmbajë shifrat 1–9 pa përsëritje.
-- Çdo kolonë duhet të përmbajë shifrat 1–9 pa përsëritje.
-- Çdo bllok 3×3 duhet të përmbajë shifrat 1–9 pa përsëritje.
+## 1. Modelimi i problemit (Problem Modeling)
 
-Programi përmban tri tabela të paracaktuara: **Easy**, **Medium** dhe
-**Hard**. Këto etiketa identifikojnë shembujt; programi nuk e klasifikon
-automatikisht vështirësinë. Ndërfaqja lejon edhe futjen e një tabele personale.
+Sudoku është një tabelë 9 × 9 e ndarë në nëntë blloqe 3 × 3. Qëllimi është plotësimi i qelizave bosh me numrat 1–9, duke respektuar rregullat:
 
-## Formulimi dhe reprezentimi i problemit
+1. Çdo rresht përmban numrat 1–9 pa përsëritje.
+2. Çdo kolonë përmban numrat 1–9 pa përsëritje.
+3. Çdo bllok 3 × 3 përmban numrat 1–9 pa përsëritje.
+4. Numrat e dhënë në fillim mbeten të pandryshuar.
 
-Sudoku modelohet si problem i përmbushjes së kufizimeve
-(*Constraint Satisfaction Problem — CSP*).
+**Input:** një tabelë Sudoku me disa numra të vendosur paraprakisht.
 
-| Elementi | Përshkrimi |
+**Output:** një tabelë e plotësuar saktë, njoftimi se nuk ekziston zgjidhje nëse kërkimi shterohet, ose rezultat i panjohur nëse arrihet kufiri i nyjeve.
+
+Gjendja fillestare është tabela hyrëse. Një veprim vendos një numër të lejuar në qelizën e parë bosh. Gjendja përfundimtare nuk ka qeliza bosh ose konflikte dhe ruan numrat fillestarë. Çdo veprim ka kosto një; me `k` qeliza bosh, çdo zgjidhje ka saktësisht `k` hapa.
+
+### Nivelet e përfshira
+
+| Niveli | Numra fillestarë | Qeliza bosh |
+| --- | ---: | ---: |
+| Easy | 30 | 51 |
+| Medium | 36 | 45 |
+| Hard | 28 | 53 |
+
+Emërtimet identifikojnë shembujt e paracaktuar; nuk janë klasifikim automatik i vështirësisë. Vështirësia varet edhe nga vendosja e numrave dhe mënyra e kërkimit. Në këta shembuj, tabela Medium ka më pak qeliza bosh dhe zgjidhet më shpejt nga programi sesa Easy. Ndërfaqja lejon edhe futjen e një tabele personale.
+
+## 2. Reprezentimi i problemit (Problem Representation)
+
+### Variablat
+
+Çdo qelizë është një variabël:
+
+$$X_{r,c},\qquad r,c\in\{1,\ldots,9\}.$$
+
+Gjithsej janë 81 variabla.
+
+### Domain-i
+
+Për një qelizë bosh, bashkësia fillestare e vlerave është:
+
+$$D(X_{r,c})=\{1,2,3,4,5,6,7,8,9\}.$$
+
+Për një qelizë të dhënë me vlerë `v`, domain-i është `{v}`. Gjatë kërkimit provohen vetëm numrat që nuk gjenden tashmë në rreshtin, kolonën ose bllokun e qelizës.
+
+### Kufizimet
+
+| Kufizimi | Përshkrimi |
 | --- | --- |
-| Variablat | 81 variabla `X[r, c]`, një për çdo qelizë |
-| Domainet | `{1, 2, ..., 9}` për qelizat bosh; vetëm vlera e dhënë për qelizat fikse |
-| Kufizimet | Vlera të ndryshme brenda çdo rreshti, kolone dhe blloku 3×3 |
-| Gjendja fillestare | Tabela me numrat e dhënë dhe qelizat bosh |
-| Reprezentimi në kod | Një `tuple` i pandryshueshëm me 81 numra; `0` shënon qelizën bosh |
-| Veprimi | Vendosja e një numri të lejuar në qelizën e parë bosh |
-| Gjendja përfundimtare | Tabelë e plotë, pa konflikte dhe me numrat fillestarë të ruajtur |
+| Rreshti | Asnjë numër nuk përsëritet në të njëjtin rresht |
+| Kolona | Asnjë numër nuk përsëritet në të njëjtën kolonë |
+| Blloku 3 × 3 | Asnjë numër nuk përsëritet në të njëjtin bllok |
+| Qelizat fillestare | Numrat e dhënë nuk ndryshohen |
 
-Kandidatët për një qelizë gjenden duke hequr nga domain-i numrat që
-shfaqen në rreshtin, kolonën dhe bllokun e saj. Qelizat shqyrtohen sipas
-rendit të rreshtave, ndërsa kandidatët provohen në rend rritës.
+### Reprezentimi në kod
 
-## Funksioni objektiv
+Një gjendje ruhet si `tuple`, një varg me 81 numra që nuk ndryshohet pasi krijohet. Për çdo zgjedhje krijohet një varg i ri. Vlera `0` shënon qelizën bosh. Me indekse nga zero, qeliza `(r,c)` ruhet në pozicionin `9*r+c`.
 
-```text
-f(S) = numri i qelizave bosh + numri i konflikteve
-```
+`UNITS` përmban rreshtat, kolonat dhe blloqet. `PEERS` ruan qelizat që ndajnë një prej këtyre njësive me secilën qelizë. Funksioni `candidates()` kthen vlerat e lejuara në rend rritës. Qeliza zgjidhet gjithmonë sipas rendit të rreshtave, pa heuristika.
 
-Një konflikt është një çift qelizash me vlera të barabarta, të ndryshme
-nga zero, brenda të njëjtit rresht, kolonë ose bllok. Një çift mund të
-numërohet në dy njësi, për shembull  në rresht dhe në bllok.
+## 3. Objective Function (Funksioni objektiv)
 
-Për gjendjet që ruajnë numrat fillestarë, **f(S) = 0** tregon një zgjidhje
-të vlefshme. Funksioni raportohet për vlerësimin e rezultatit; nuk përdoret
-si heuristikë për renditjen e gjendjeve. Gjendjet e krijuara nga algoritmi
-respektojnë kufizimet, prandaj gjatë kërkimit mbeten vetëm qelizat bosh
-si kontribut në këtë funksion.
+Për të përputhur formulimin me implementimin, përdorim:
 
-## Hapësira e kërkimit — landscape
+$$f(S)=E(S)+R(S)+C(S)+B(S).$$
 
-Gjendjet fqinje në pemën e kërkimit ndryshojnë nga një caktim i lejuar në
-një qelizë bosh. Nëse tabela fillestare ka `k` qeliza bosh:
+Ku:
 
-- Thellësia e zgjidhjes është `k`, sepse çdo hap plotëson një qelizë.
-- Faktori maksimal i degëzimit është `9`.
-- Numri i kombinimeve të plota pa kufizime është `9**k`.
-- Kufiri i sipërm për numrin e nyjeve të pemës është
-  `1 + 9 + 9**2 + ... + 9**k = (9**(k + 1) - 1) // 8`.
-- Produkti i madhësive të domain-eve fillestare jep një kufi më të ngushtë
-  për numrin e plotësimeve të mundshme.
+- `E(S)` është numri i qelizave bosh;
+- `R(S)` është numri i konflikteve në rreshta;
+- `C(S)` është numri i konflikteve në kolona;
+- `B(S)` është numri i konflikteve në blloqet 3 × 3.
 
-Për shembull, për `k = 40`, kemi `9**40 ≈ 1.48 × 10**38` kombinime pa
-kufizime. Këto llogaritje nuk japin numrin e zgjidhjeve të vlefshme:
-kufizimet eliminojnë shumë kombinime. Programi shfaq kufijtë e hapësirës
-së kërkimit dhe numrin real të gjendjeve të vizituara.
+Një konflikt është një çift qelizash me të njëjtën vlerë jo zero brenda një njësie. Një çift mund të numërohet në dy njësi, për shembull në rresht dhe në bllok.
 
-## Zgjidhjet e implementuara
+Objektivi është:
 
-1. **Breadth-First Search (BFS)** — metoda e parazgjedhur.
-2. **Backtracking** — kërkim rekursiv në thellësi.
+$$\min f(S)=0.$$
 
-Kërkesa e detyrës përdor formulimin “BFS me Backtracking”. Në këtë
-implementim metodat ofrohen veçmas: BFS eksploron sipas niveleve, ndërsa
-backtracking klasik eksploron në thellësi. Refuzimi i kandidatëve që
-shkelin kufizimet është prerje e degëve (*pruning*). Nuk është implementuar
-qasje hibride. Të dyja metodat përdorin rend fiks, pa heuristika.
+Për gjendjet që ruajnë numrat fillestarë, `f(S)=0` do të thotë se Sudoku është plotësuar saktë. Termi i qelizave bosh është i nevojshëm: një tabelë e paplotësuar mund të mos ketë konflikte, por ende nuk është zgjidhje.
 
-## Përshkrimi i zgjidhjes
+Shembuj ilustrues:
 
-### Breadth-First Search (BFS)
+| Gjendja | Qeliza bosh | Konflikte gjithsej | f(S) |
+| --- | ---: | ---: | ---: |
+| A | 12 | 0 | 12 |
+| B | 7 | 0 | 7 |
+| C | 0 | 3 | 3 |
+| D | 0 | 0 | 0 |
 
-1. Vendos tabelën fillestare në një radhë FIFO (`deque`).
-2. Merr gjendjen më të vjetër nga radha.
-3. Nëse tabela është plotësuar, kthen zgjidhjen.
-4. Gjen qelizën e parë bosh dhe kandidatët e lejuar.
-5. Krijon një gjendje të re për çdo kandidat dhe e shton në fund të radhës.
-6. Vazhdon derisa të gjendet zgjidhja, të zbrazet radha ose të arrihet kufiri.
+Programi gjeneron vetëm caktime pa konflikte, prandaj gjendja C nuk gjenerohet nga kërkimi. Funksioni `objective()` përdoret për kontrollin dhe raportimin e rezultatit, jo si heuristikë për renditjen e gjendjeve.
 
-Çdo nivel i pemës ka një qelizë më shumë të plotësuar se niveli paraprak.
-Gjendjet e veçanta ruhen pa ndryshuar tabelën e prindit.
+## 4. Kalkulimi i landscape (Hapësira e kërkimit)
 
-### Backtracking
+Landscape përshkruan gjendjet kandidate, lidhjet ndërmjet tyre dhe vlerën e funksionit objektiv. Në pemën e këtij kërkimi, një gjendje pasuese ndryshon nga prindi duke plotësuar një qelizë me një vlerë të lejuar.
 
-1. Gjen qelizën e parë bosh.
-2. Provon kandidatët e lejuar një nga një.
+Nëse tabela fillestare ka `k` qeliza bosh:
+
+- thellësia e një zgjidhjeje është `k`;
+- faktori maksimal i degëzimit është 9;
+- numri bruto i caktimeve të plota është `9^k`.
+
+$$L_{\text{plotësime}}=9^k.$$
+
+Kufiri i sipërm i numrit të nyjeve në pemë është:
+
+$$L_{\text{pemë}}=\sum_{d=0}^{k}9^d=\frac{9^{k+1}-1}{8}.$$
+
+| Niveli | k | Caktime bruto 9^k |
+| --- | ---: | ---: |
+| Easy | 51 | Afërsisht 4.64 × 10^48 |
+| Medium | 45 | Afërsisht 8.73 × 10^42 |
+| Hard | 53 | Afërsisht 3.76 × 10^50 |
+
+Një kufi më i ngushtë për caktimet e plota merret nga produkti i numrit të kandidatëve fillestarë të secilës qelizë bosh:
+
+$$L_{\text{domain}}=\prod_{i\text{ bosh}}|D_i^{\text{lejuar}}|.$$
+
+Ky produkt ende përfshin kombinime që mund të bien në konflikt mes tyre. Asnjë nga këto formula nuk jep numrin e saktë të zgjidhjeve të vlefshme. Funksioni `landscape()` llogarit kufijtë; statistikat e kërkimit raportojnë veçmas nyjet reale të vizituara.
+
+## 5. Implementimi i Breadth First Search (BFS) dhe Backtracking
+
+Kërkesa “BFS me Backtracking” realizohet nga metoda **Hybrid**. Programi ofron edhe BFS dhe backtracking veçmas për krahasim. Të tri metodat përdorin rend fiks të qelizave dhe vlerave, pa heuristika.
+
+### Hybrid: BFS me Backtracking
+
+1. Fillon me BFS, duke eksploruar gjendjet nivel pas niveli në një radhë FIFO.
+2. Kur një gjendje arrin thellësinë `max_depth`, vazhdon prej saj me backtracking.
+3. Nëse backtracking dështon, merr gjendjen tjetër nga radha dhe provon përsëri.
+4. Kthen zgjidhjen e parë ose përfundon kur shterohen alternativat apo arrihet kufiri i përbashkët i nyjeve.
+
+Thellësia standarde është 5: BFS plotëson pesë qeliza para kalimit te backtracking. Ky është prag fiks, jo heuristikë. Me thellësi 0 përdoret menjëherë backtracking; me prag më të madh se numri i qelizave bosh, kërkimi përfundon me BFS. Hybrid nuk ruan rendin global sipas niveleve pasi kalon në backtracking.
+
+Në terminal pragu ndryshohet me `--max-depth`; ndërfaqja grafike përdor 5. Kufiri `--max-nodes` vlen për të dyja fazat së bashku. Pa ndërprerje nga kufiri, metoda eksploron të gjitha alternativat e nevojshme. Memoria përfshin radhën BFS deri te pragu dhe stack-un e backtracking; koha në rastin më të keq mbetet eksponenciale.
+
+### Breadth First Search (BFS)
+
+BFS është metoda e parazgjedhur dhe përdor një radhë FIFO (`deque`), ku gjendja që hyn e para përpunohet e para:
+
+1. Vendos gjendjen fillestare në radhë.
+2. Nxjerr gjendjen më të vjetër me `popleft()`.
+3. Nëse tabela është e plotë, kthen zgjidhjen.
+4. Gjen qelizën e parë bosh dhe vlerat e lejuara.
+5. Krijon nga një gjendje të re për secilën vlerë dhe e shton në fund të radhës.
+6. Vazhdon deri te zgjidhja, shterimi i radhës ose kufiri i nyjeve.
+
+Gjendjet eksplorohen nivel pas niveli. BFS nuk përdor funksionin objektiv për të zgjedhur gjendjen pasuese.
+
+### Hybrid: BFS deri në nivelin 5, pastaj backtracking
+python detyra1/sudoku/sudoku_solver.py --level hard --method hybrid --max-depth 5
+
+# Backtracking
+
+Metoda rekursive ndjek një degë në thellësi:
+
+1. Zgjedh qelizën e parë bosh.
+2. Provon kandidatët në rend rritës.
 3. Për çdo kandidat krijon një gjendje të re dhe vazhdon rekursivisht.
-4. Nëse dega dështon, kthehet te gjendja prind dhe provon kandidatin tjetër.
-5. Përfundon kur tabela plotësohet ose shterohen të gjitha alternativat.
+4. Nëse dega dështon, kthehet te prindi dhe provon kandidatin tjetër.
+5. Përfundon kur gjendet zgjidhja ose shterohen alternativat.
 
-Në këtë kod gjendjet janë të pandryshueshme: kthimi prapa braktis gjendjen
-fëmijë, pa pasur nevojë të fshijë vlera nga tabela e prindit.
+Meqë gjendjet janë të pandryshueshme, kthimi prapa braktis gjendjen fëmijë; nuk nevojitet fshirja e vlerave nga prindi.
 
-## Karakteristikat dhe kompleksiteti
+### Kompleksiteti
 
-Le të jetë `b ≤ 9` faktori maksimal i degëzimit dhe `k` numri i qelizave bosh.
-Për tabelën fikse 9×9, kopjimi dhe kontrollimi i një gjendjeje kanë madhësi
-konstante. Pema ka deri në `sum(b**d for d in range(k + 1))` nyje.
+Për faktor degëzimi `b ≤ 9`, `k` qeliza bosh dhe `b > 1`:
 
 | Veti | BFS | Backtracking |
 | --- | --- | --- |
-| Rendi i kërkimit | Nivel pas niveli | Në thellësi, me kthim prapa |
-| Struktura kryesore | Radhë FIFO | Stack-u i thirrjeve rekursive |
-| Koha në rastin më të keq, për `b > 1` | `O(b**k)` | `O(b**k)` |
-| Memoria ndihmëse | `O(b**k)` | `O(k)` gjendje përgjatë degës aktive |
-| Plotësia | Po, në këtë hapësirë të fundme, pa ndërprerje nga kufiri | Po, në këtë hapësirë të fundme, pa ndërprerje nga kufiri |
+| Rendi | Nivel pas niveli | Në thellësi |
+| Struktura | Radhë FIFO | Stack rekursiv |
+| Koha në rastin më të keq | O(b^k) | O(b^k) |
+| Memoria ndihmëse | O(b^k) gjendje | O(k) gjendje |
 
-BFS gjen zgjidhjen me më pak hapa kur çdo hap ka të njëjtën kosto. Në këtë
-model të Sudokut, çdo zgjidhje kërkon saktësisht `k` caktime, kështu që të
-gjitha zgjidhjet kanë të njëjtën thellësi. Sfida kryesore e BFS është
-memoria që nevojitet për gjendjet në radhë.
+Këto madhësi trajtojnë tabelën fikse 9 × 9 si gjendje me madhësi konstante. Të dyja metodat janë të plota në këtë hapësirë të fundme nëse nuk ndërpriten nga kufijtë. Arritja e kufirit të nyjeve do të thotë rezultat i panjohur, jo mungesë zgjidhjeje.
 
-Nëse arrihet kufiri i nyjeve, rezultati është **i panjohur**. Kjo nuk është
-provë se Sudoku nuk ka zgjidhje. Përfundimi “nuk ka zgjidhje” jepet vetëm
-kur kërkimi shteron të gjitha alternativat.
+### Rezultatet e verifikuara
+
+Gjatë një ekzekutimi lokal, të tri tabelat u zgjidhën nga të dyja metodat, me `objective = 0` dhe numrat fillestarë të ruajtur:
+
+| Niveli | Nyje BFS | Koha BFS | Nyje backtracking | Koha backtracking |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 4 632 | 0.057 s | 4 209 | 0.036 s |
+| Medium | 69 | 0.002 s | 55 | 0.001 s |
+| Hard | 22 919 | 0.208 s | 19 023 | 0.145 s |
+
+Kohët janë matje të një ekzekutimi dhe ndryshojnë sipas kompjuterit dhe ngarkesës.
 
 ## Ekzekutimi
 
-Nevojitet Python 3.10 ose më i ri. Ndërfaqja grafike përdor Tkinter,
-i cili përfshihet në instalimet standarde të Python në Windows.
-Nuk nevojiten paketa të jashtme ose Docker.
-
-Komandat ekzekutohen nga dosja kryesore e projektit.
-
-### Ndërfaqja grafike
+Nevojitet Python 3.10 ose më i ri. Ndërfaqja grafike përdor Tkinter. Komandat më poshtë ekzekutohen nga dosja `artificial-intelligence`.
 
 ```powershell
+# Ndërfaqja grafike
 python detyra1/sudoku/main.py
-```
 
-Zgjidhni **Easy**, **Medium** ose **Hard**, metodën **BFS** ose
-**Backtracking**, pastaj shtypni **Solve**. Butoni **Clear** zbraz tabelën
-për futjen e një problemi personal. Numrat hyrës shfaqen me ngjyrë të errët,
-ndërsa numrat e gjetur nga zgjidhësi me ngjyrë blu.
-
-Kërkimi kryhet në një thread të veçantë që ndërfaqja të mbetet aktive.
-Kufiri në ndërfaqen grafike është 100 000 gjendje të vizituara.
-
-### Ndërfaqja në terminal
-
-```powershell
-python detyra1/sudoku/sudoku_solver.py --level hard
+# BFS sipas nivelit
 python detyra1/sudoku/sudoku_solver.py --level easy --method bfs
-python detyra1/sudoku/sudoku_solver.py --level medium --method backtracking
-python detyra1/sudoku/sudoku_solver.py --level hard --max-nodes 1000000
+python detyra1/sudoku/sudoku_solver.py --level medium --method bfs
+python detyra1/sudoku/sudoku_solver.py --level hard --method bfs
+
+# Hybrid: BFS deri në nivelin 5, pastaj backtracking
+python detyra1/sudoku/sudoku_solver.py --level hard --method hybrid --max-depth 5
+
+# Backtracking
+python detyra1/sudoku/sudoku_solver.py --level hard --method backtracking
 ```
 
-Kufiri i parazgjedhur në terminal është 1 000 000 gjendje të vizituara.
-Programi shfaq tabelën fillestare, landscape, rezultatin, tabelën e zgjidhur
-dhe statistikat: gjendjet e vizituara, gjendjet e krijuara, degët pa vazhdim,
-kohën, si dhe madhësinë maksimale të radhës ose numrin e kthimeve prapa.
+Në ndërfaqe zgjidhet niveli dhe metoda, pastaj shtypet **Solve**. **Clear** mundëson futjen e një tabele personale. Kërkimi kryhet në një thread të veçantë.
+
+Kufiri në ndërfaqe është 100 000 nyje; në terminal është 1 000 000 si parazgjedhje dhe mund të ndryshohet me `--max-nodes`.
 
 ## Struktura e skedarëve
 
 | Skedari | Përgjegjësia |
 | --- | --- |
-| `main.py` | Nis aplikacionin grafik |
-| `sudoku_board.py` | Modeli i tabelës dhe validimi i hyrjes |
-| `sudoku_solver.py` | BFS, backtracking, funksioni objektiv dhe landscape |
-| `sudoku_controller.py` | Ngarkimi i tabelave dhe koordinimi i kërkimit |
-| `sudoku_ui.py` | Ndërfaqja Tkinter, qelizat dhe kontrollet |
+| `main.py` | Nis ndërfaqen grafike |
+| `sudoku_board.py` | Ruajtja dhe validimi i tabelës hyrëse |
+| `sudoku_solver.py` | BFS, backtracking, Hybrid, objective dhe landscape |
+| `sudoku_controller.py` | Koordinimi ndërmjet ndërfaqes dhe kërkimit |
+| `sudoku_ui.py` | Ndërfaqja grafike Tkinter |
+
+## Shpjegimi i termave
+
+| Termi | Kuptimi i thjeshtë |
+| --- | --- |
+| Variabël | Një pjesë e zgjidhjes së cilës duhet t’i caktojmë vlerë |
+| Domain | Bashkësia e vlerave që një variabël mund të marrë |
+| Kufizim | Një rregull që zgjidhja duhet ta respektojë |
+| Gjendje | Zgjidhja e pjesshme ose e plotë në një moment të kërkimit |
+| Veprim | Një hap që plotëson një pjesë të zgjidhjes |
+| Nyje | Një gjendje e vizituar gjatë kërkimit |
+| Degë | Një varg zgjedhjesh që algoritmi po provon |
+| Thellësi | Numri i hapave nga gjendja fillestare |
+| Faktori i degëzimit | Numri i zgjedhjeve pasuese nga një gjendje |
+| Kufiri i sipërm | Një numër që rezultati nuk mund ta tejkalojë; mund të jetë më i vogël |
+| Landscape | Hapësira e mundësive që mund të shqyrtojë kërkimi |
+| Objective function | Funksioni që shpreh qëllimin ose mat nëse zgjidhja është plotësuar saktë |
+| Backtracking | Kthimi prapa për ta zhbërë një zgjedhje dhe për të provuar tjetrën |
+| Heuristikë | Një rregull vlerësimi që i jep përparësi një zgjedhjeje si më premtuese; këtu nuk përdoret |
+

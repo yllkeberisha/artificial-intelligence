@@ -44,7 +44,7 @@ class SudokuUI:
                  bg='#eef2f7', fg='#52637a', font=('Segoe UI', 9)).pack(pady=10)
         actions = tk.Frame(outer, bg='#eef2f7')
         actions.pack(fill='x')
-        choice = ttk.Combobox(actions, textvariable=self.method, values=('BFS', 'Backtracking'),
+        choice = ttk.Combobox(actions, textvariable=self.method, values=('BFS', 'Backtracking', 'Hybrid'),
                               state='readonly', width=16)
         choice.pack(side='left')
         self.controls.append(choice)

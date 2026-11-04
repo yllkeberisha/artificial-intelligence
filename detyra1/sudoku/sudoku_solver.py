@@ -1,7 +1,7 @@
 """Assignment 2: Sudoku Solver -- standard library only.
 
 MODEL AND REPRESENTATION
-    A constraint satisfaction problem with 81 variables X[row, column].
+    A search problem with 81 variables X[row, column].
     Domains: 1..9 for empty cells; a singleton for each given clue.
     Every row, column and 3x3 box must contain distinct values.
     A state is an immutable tuple of 81 integers (0 means empty).
@@ -25,7 +25,8 @@ BFS AND BACKTRACKING
     The assignment says "BFS with Backtracking". BFS is the default:
     FIFO expansion visits states level by level and prunes invalid choices.
     Classical backtracking explores depth first and is provided separately.
-    Both use fixed cell and value order, without heuristics or a hybrid.
+    Hybrid uses BFS to a fixed depth, then backtracking for each frontier state.
+    All methods use fixed cell and value order without heuristics.
     BFS uses exponential memory. Reaching the node limit means unknown,
     not unsatisfiable. Difficulty labels refer to predefined examples.
 
@@ -74,14 +75,16 @@ def landscape(board):
                                          for i, x in enumerate(board) if x == 0)}
 
 
-def solve(board, method='bfs', max_nodes=1000000):
+def solve(board, method='bfs', max_nodes=1000000, max_depth=5):
     board = tuple(board)
     if len(board) != 81 or any(type(x) is not int or not 0 <= x <= 9 for x in board):
         raise ValueError('The board must contain 81 integers between 0 and 9.')
     if conflicts(board):
         raise ValueError('The initial clues contain conflicts.')
-    if method not in ('bfs', 'backtracking') or max_nodes < 1:
+    if method not in ('bfs', 'backtracking', 'hybrid') or max_nodes < 1:
         raise ValueError('Choose a supported method and a positive node limit.')
+    if type(max_depth) is not int or max_depth < 0:
+        raise ValueError('max_depth must be a nonnegative integer.')
     stats = dict(visited=0, generated=0, dead_ends=0, backtracks=0, peak_queue=0)
 
     def visit():
@@ -119,6 +122,11 @@ def solve(board, method='bfs', max_nodes=1000000):
             stats['peak_queue'] = 1
             while queue:
                 state, depth = queue.popleft()
+                if method == 'hybrid' and depth >= max_depth:
+                    result = backtrack(state)
+                    if result is not None:
+                        break
+                    continue
                 visit()
                 if 0 not in state:
                     result = state
@@ -162,9 +170,13 @@ def metric(label, value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--level', choices=PUZZLES, default='easy')
-    parser.add_argument('--method', choices=('bfs', 'backtracking'), default='bfs')
+    parser.add_argument('--method', choices=('bfs', 'backtracking', 'hybrid'), default='bfs')
     parser.add_argument('--max-nodes', type=int, default=1000000)
+    parser.add_argument('--max-depth', type=int, default=5,
+                        help='Hybrid: BFS levels before backtracking (default: 5)')
     args = parser.parse_args()
+    if args.max_depth < 0:
+        parser.error('--max-depth must be nonnegative')
     if args.max_nodes < 1:
         parser.error('--max-nodes must be positive')
     board = tuple(map(int, PUZZLES[args.level]))
@@ -172,7 +184,7 @@ def main():
     print('  ' + '=' * 54)
     metric('Difficulty', args.level.title())
     metric('Search method', 'Breadth-first search (BFS)' if args.method == 'bfs'
-           else 'Depth-first backtracking')
+           else ('Hybrid BFS + backtracking' if args.method == 'hybrid' else 'Depth-first backtracking'))
     metric('Node limit', f'{args.max_nodes:,}')
     section('INITIAL PUZZLE  |  . = empty cell')
     display(board)
@@ -188,7 +200,7 @@ def main():
         metric(label, f'{space[key]:.3e}')
     print('  Bounds are shown in scientific notation, not solution counts.')
 
-    result, status, stats = solve(board, args.method, args.max_nodes)
+    result, status, stats = solve(board, args.method, args.max_nodes, args.max_depth)
     section('RESULT')
     messages = {'solved': 'SOLVED', 'unsatisfiable': 'NO SOLUTION',
                 'limit_reached (unknown)': 'NODE LIMIT REACHED -- result unknown'}
@@ -201,9 +213,9 @@ def main():
     for label, key in [('Visited states', 'visited'), ('Generated states', 'generated'),
                        ('Dead ends', 'dead_ends')]:
         metric(label, f'{stats[key]:,}')
-    if args.method == 'bfs':
+    if args.method in ('bfs', 'hybrid'):
         metric('Peak queue (states)', f"{stats['peak_queue']:,}")
-    else:
+    if args.method in ('backtracking', 'hybrid'):
         metric('Backtracks', f"{stats['backtracks']:,}")
     metric('Elapsed time', f"{stats['seconds']:.4f} seconds")
     print()
