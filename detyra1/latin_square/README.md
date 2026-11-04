@@ -149,12 +149,26 @@ Kjo analizë nuk përfshin numrat e mëdhenj të raportimit të landscape. Për 
 
 Të tri metodat u verifikuan për `n = 1..5`, me `validate() = True` dhe `objective = 0`. U kontrolluan edhe hapat që nuk e ndajnë saktësisht thellësinë përfundimtare dhe ndërprerja nga kufiri i nyjeve.
 
-Në matjet lokale me Hybrid në thellësinë e plotë:
+### Ekzekutim për n = 15 me Hybrid
 
-- **`n = 10`:** Zgjidhje e vlefshme me 1 455 nyje, rreth 0.005 sekonda.
-- **`n = 15`:** Arriti kufirin prej 10 000 000 nyjesh pa zgjidhje, rreth 24.7 sekonda.
+```powershell
+python detyra1/latin_square/latin_square.py 15 --method hybrid
+```
 
-Kohët varen nga kompjuteri dhe ngarkesa. Arritja e limitit nuk provon pamundësinë e zgjidhjes.
+Në ekzekutimin e paraqitur më poshtë, programi gjeti një katror latin të vlefshëm `15 × 15`:
+
+- **Status:** `solved`.
+- **Objective:** `0`.
+- **Valid:** `True`.
+- **Nyje të vizituara:** 18 763 549.
+- **Gjendje të gjeneruara:** 18 763 548.
+- **Kthime prapa:** 18 763 338.
+- **Iterime:** 1.
+- **Koha:** 45.2912 sekonda.
+
+Hybrid përdor një iterim sepse nis automatikisht në thellësinë e plotë prej `15 × 14 = 210` vendosjesh. Koha është matje e këtij ekzekutimi dhe ndryshon sipas kompjuterit dhe ngarkesës.
+
+![Rezultati i Latin Square për n = 15 me Hybrid](assets/latin-square-15-hybrid.png)
 
 ## Ekzekutimi
 

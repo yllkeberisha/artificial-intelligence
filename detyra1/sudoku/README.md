@@ -191,6 +191,12 @@ Gjatë një ekzekutimi lokal, të tri tabelat u zgjidhën nga të dyja metodat, 
 
 Kohët janë matje të një ekzekutimi dhe ndryshojnë sipas kompjuterit dhe ngarkesës.
 
+## Ndërfaqja grafike — Sudoku Studio
+
+Pamja më poshtë paraqet nivelin **Hard** të zgjidhur me metodën **Hybrid**, me `Objective = 0`. Numrat e errët janë të dhënat fillestare, ndërsa numrat blu janë vlerat e plotësuara nga algoritmi.
+
+![Sudoku Studio: niveli Hard i zgjidhur me Hybrid](assets/sudoku-studio-hard-hybrid.png)
+
 ## Ekzekutimi
 
 Nevojitet Python 3.10 ose më i ri. Ndërfaqja grafike përdor Tkinter. Komandat më poshtë ekzekutohen nga dosja `artificial-intelligence`.

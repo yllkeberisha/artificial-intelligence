@@ -42,14 +42,14 @@ def landscape(n):
     }
 
 
-def solve(n, method="backtracking", max_nodes=10_000_000,
+def solve(n, method="backtracking", max_nodes=None,
           start_depth=None, depth_step=1):
     """Fixed-order cell search; hybrid uses configurable iterative limits."""
     if n < 1:
         raise ValueError("n must be a positive integer.")
     if method not in ("backtracking", "iddfs", "hybrid"):
         raise ValueError("Method must be 'backtracking', 'iddfs', or 'hybrid'.")
-    if max_nodes < 1:
+    if max_nodes is not None and max_nodes < 1:
         raise ValueError("max_nodes must be positive.")
     if (start_depth is not None and start_depth < 0) or depth_step < 1:
         raise ValueError("start_depth must be nonnegative and depth_step positive.")
@@ -65,7 +65,7 @@ def solve(n, method="backtracking", max_nodes=10_000_000,
         pass
 
     def search(position, remaining_depth):
-        if stats["visited"] >= max_nodes:
+        if max_nodes is not None and stats["visited"] >= max_nodes:
             raise NodeLimitReached
         stats["visited"] += 1
         if position == depth:
@@ -119,9 +119,10 @@ def main():
     parser.add_argument("n", type=int, help="order of the Latin square")
     parser.add_argument("--method", choices=("iddfs", "backtracking", "hybrid"), default="backtracking",
                         help="hybrid: backtracking with an automatic full-depth limit")
-    parser.add_argument("--max-nodes", type=int, default=10_000_000)
+    parser.add_argument("--max-nodes", type=int, default=None,
+                        help="Optional node limit (default: unlimited)")
     args = parser.parse_args()
-    if args.n < 1 or args.max_nodes < 1:
+    if args.n < 1 or (args.max_nodes is not None and args.max_nodes < 1):
         parser.error("n and --max-nodes must be positive integers")
 
     space = landscape(args.n)

@@ -13,11 +13,13 @@ class SudokuController:
         self.load('easy')
 
     def load(self, level):
+        self.ui.select_level(level)
         self.ui.show_board(self.board.load(level))
         self.ui.status.set(f'{level.title()} puzzle loaded. Edit cells or choose Solve.')
         self.ui.details.set('Choose BFS, Backtracking or Hybrid (BFS depth 5).')
 
     def clear(self):
+        self.ui.select_level(None)
         self.board.update([0] * 81)
         self.ui.show_board(self.board.values)
         self.ui.status.set('Enter a custom puzzle using digits 1 to 9.')
