@@ -479,3 +479,57 @@ def neuro_evolution(P, budget, name="NE", H=8, lam=8, sigma0=0.5):
     o = nn_order(P, MLP(best_w, H))
     P.evaluate(o, arch)
     return arch, o, fb, best_w
+
+
+# ================================================== global min-fill (seed)
+def global_min_fill_order(P, noise=0.0, deg_weight=0.0):
+    """True min-fill heuristic: every alive vertex is a candidate.
+
+    Fill-in is recomputed only for vertices within distance 2 of the
+    eliminated vertex (others cannot change). score = fill + deg_weight*deg
+    (+ random noise for randomised restarts).
+    """
+    import heapq
+    n, rng = P.n, P.rng
+    g = list(P.bits)
+    ver = [0] * n
+    alive = [True] * n
+
+    def score(v):
+        d = g[v].bit_count()
+        s = fill_in(g, v) + deg_weight * d
+        return s * (1 + noise * rng.random()) if noise else s
+
+    heap = [(score(v), d0, v, 0) for v in range(n) for d0 in [0]]
+    heapq.heapify(heap)
+    order = []
+    while heap:
+        s, _, v, vv = heapq.heappop(heap)
+        if not alive[v] or vv != ver[v]:
+            continue
+        alive[v] = False
+        order.append(v)
+        nb = g[v]
+        vb = 1 << v
+        touched = nb
+        s2 = nb
+        while s2:
+            b = s2 & -s2
+            s2 ^= b
+            u = b.bit_length() - 1
+            g[u] = (g[u] | nb) & ~b & ~vb
+        s2 = nb
+        while s2:
+            b = s2 & -s2
+            s2 ^= b
+            touched |= g[b.bit_length() - 1]
+        g[v] = 0
+        s2 = touched
+        while s2:
+            b = s2 & -s2
+            s2 ^= b
+            u = b.bit_length() - 1
+            if alive[u]:
+                ver[u] += 1
+                heapq.heappush(heap, (score(u), 0, u, ver[u]))
+    return order
