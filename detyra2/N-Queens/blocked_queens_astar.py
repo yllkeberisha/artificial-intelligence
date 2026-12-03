@@ -9,7 +9,7 @@ Modeli:
     ato ndërpresin edhe vijat e sulmit (kolona/diagonale).
 
 Përdorimi:
-  python blocked_queens_astar.py -n 8 -b "[0,0,1,3]" --heuristic h2 --all
+  python blocked_queens_astar.py -n 8 -b "[1,1,2,4]" --heuristic h2 --all
   python blocked_queens_astar.py --compare
   python blocked_queens_astar.py --check-admissible
 """
@@ -129,13 +129,16 @@ class BlockedQueensAStar:
 
 
 # ---------- ndihmëse ----------
-def parse_blocked_cells(s: Optional[str]) -> Set[Tuple[int, int]]:
+def parse_blocked_cells(s: Optional[str], n: int) -> Set[Tuple[int, int]]:
+    """Hyrja numërohet nga 1 (si në benchmark); brenda kodit nga 0."""
     if not s:
         return set()
     nums = [int(x) for x in s.strip("[] ").split(",") if x.strip()]
     if len(nums) % 2:
         raise ValueError("Qelizat e bllokuara duhet të jenë çifte x,y")
-    return set(zip(nums[::2], nums[1::2]))
+    if any(not 1 <= x <= n for x in nums):
+        raise ValueError(f"Rreshtat dhe kolonat duhet të jenë nga 1 deri në {n}")
+    return {(r - 1, c - 1) for r, c in zip(nums[::2], nums[1::2])}
 
 
 def random_blocked(n: int, k: int, seed: int) -> Set[Tuple[int, int]]:
@@ -213,7 +216,7 @@ def main() -> None:
         return check_admissible()
     if a.n is None:
         p.error("-n është i detyrueshëm")
-    s = BlockedQueensAStar(a.n, parse_blocked_cells(a.b), a.block_lines)
+    s = BlockedQueensAStar(a.n, parse_blocked_cells(a.b, a.n), a.block_lines)
     sols = s.solve(a.heuristic, a.all)
     print(f"{len(sols)} zgjidhje | heuristika={a.heuristic} | "
           f"zgjeruar={s.expanded} gjeneruar={s.generated}")

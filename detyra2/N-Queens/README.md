@@ -16,12 +16,12 @@ Skedari kryesor: `blocked_queens_astar.py`.
 
 Në barazim të `f`, A* zgjedh gjendjen më të thellë (`-g` në heap). Pa këtë, `f` është konstante për heuristikat me kosto uniforme dhe kërkimi do të sillej si BFS.
 
-**Shënim:** kontrolloni në faqen e benchmark-ut nëse qelizat e bllokuara vetëm ndalojnë vendosjen apo edhe bllokojnë sulmin. Kodi mbështet të dyja mënyrat (parazgjedhja: vetëm ndalojnë vendosjen).
+**Shënim:** sipas benchmark-ut, qelizat e bllokuara ndalojnë vendosjen e mbretëreshës (parazgjedhja). `--block-lines` është variant shtesë, jo pjesë e detyrës.
 
 ## Përdorimi
 
 ```bash
-python blocked_queens_astar.py -n 8 -b "[0,0,1,3]" --heuristic h2 --all
+python blocked_queens_astar.py -n 8 -b "[1,1,2,4]" --heuristic h2 --all   # rreshtat/kolonat numërohen nga 1
 python blocked_queens_astar.py -n 8 --block-lines
 python blocked_queens_astar.py --compare            # tabela krahasuese
 python blocked_queens_astar.py --check-admissible   # kontroll empirik h <= h*
@@ -45,7 +45,7 @@ Me modelin e kostos më sipër, çdo rrugë nga `s` te qëllimi vendos saktësis
 - **h2 është admissible:** kthen `N - row` kur gjendja mund të plotësohet, dhe `∞` vetëm kur një rresht nuk ka kolonë të lirë, që do të thotë se gjendja realisht nuk ka zgjidhje (`h* = ∞`). Nuk mbivlerëson kurrë. Gjithashtu `h2 ≥ h1`, pra h2 është më e informuar.
 - **h3 nuk është admissible:** shuma `Σ 1/k_r` e shton vlerën mbi `N - row`, ndaj mbivlerëson koston.
 
-**Propozimi: h2.** Është admissible dhe jep rezultatet më të mira në eksperimente.
+**Propozimi: h2.** Është admissible dhe zgjeron më pak nyje në eksperimente. Megjithatë, në këto madhësi h1 është më e shpejtë në kohë, sepse h2 kushton më shumë për çdo nyje.
 
 ## Rezultate eksperimentale
 
