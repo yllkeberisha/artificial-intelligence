@@ -1,0 +1,266 @@
+=== TORSO DECOMPOSITIONS: easy (small-graph) n=1357, m=2280, reference=(1357,1357), best possible score=-1,841,449 ===
+
+[0] Random permutation: width(t=0)=116 (ok), score=-1,693,908
+==> [0] Greedy min-degree initial: score (own archive) = -1,813,181 | score (all so far) = -1,813,181 | 0s
+    front: [(0, 1356), (1, 1355), (2, 1354), (3, 1353), (4, 1352), (5, 1351), (6, 1350), (7, 1349), (8, 1348), (9, 1347), (10, 1346), (11, 1345), (12, 1344), (13, 1343), (14, 1342), (15, 1341), (16, 1340), (17, 1339), (19, 1337), (21, 0)]
+
+[1] HILL CLIMBING (swap + random shift + bottleneck shift + reverse)
+  [HC] start: HV=1813183, width(t=0)=21
+  [HC] iter 2000: HV=1813206 width0=21 archive -HV=-1813209
+  [HC] iter 4000: HV=1813212 width0=21 archive -HV=-1813217
+  [HC] iter 6000: HV=1813259 width0=21 archive -HV=-1813268
+  [HC] iter 8000: HV=1813268 width0=21 archive -HV=-1813278
+  [HC] iter 10000: HV=1813289 width0=21 archive -HV=-1813298
+  [HC] iter 12000: HV=1813392 width0=21 archive -HV=-1813396
+  [HC] iter 14000: HV=1813439 width0=21 archive -HV=-1813444
+  [HC] iter 16000: HV=1813494 width0=21 archive -HV=-1813500
+  [HC] iter 18000: HV=1813578 width0=21 archive -HV=-1813581
+  [HC] iter 20000: HV=1813639 width0=21 archive -HV=-1813643
+  [HC] done: 20799 iters, 448 improving moves {'shift': 221, 'bshift': 113, 'swap': 91, 'reverse': 23}
+==> [1] Hill Climbing: score (own archive) = -1,813,673 | score (all so far) = -1,813,673 | 60s
+    front: [(0, 1356), (1, 1355), (2, 1354), (3, 1353), (4, 1352), (5, 1351), (6, 1350), (7, 1349), (8, 1348), (9, 1347), (10, 1346), (11, 1345), (12, 1344), (14, 1342), (16, 1337), (17, 1335), (18, 1332), (19, 1107), (20, 1087), (21, 0)]
+
+[2] SIMULATED ANNEALING (starts from the HC result)
+  [SA] iter 2000 T=287.6: cur HV=1809423 best HV=1813670 archive -HV=-1813760
+  [SA] iter 4000 T=114.7: cur HV=1810652 best HV=1813670 archive -HV=-1813872
+  [SA] iter 6000 T=45.8: cur HV=1810713 best HV=1813670 archive -HV=-1813897
+  [SA] iter 8000 T=17.9: cur HV=1810877 best HV=1813670 archive -HV=-1813982
+  [SA] iter 10000 T=7.1: cur HV=1812703 best HV=1813670 archive -HV=-1814226
+  [SA] iter 12000 T=2.9: cur HV=1814240 best HV=1814240 archive -HV=-1814541
+  [SA] iter 14000 T=1.2: cur HV=1814546 best HV=1814546 archive -HV=-1814774
+  [SA] done: 15196 iters, accepted 10870
+==> [2] Simulated Annealing: score (own archive) = -1,814,860 | score (all so far) = -1,814,860 | 60s
+    front: [(1, 1354), (2, 1352), (4, 1345), (5, 1337), (6, 1330), (7, 1327), (8, 1308), (9, 1273), (10, 1262), (11, 1257), (12, 1240), (13, 1233), (14, 1228), (15, 1220), (16, 1215), (17, 1207), (18, 1198), (19, 1107), (20, 1087), (21, 0)]
+
+[3] GRASP (randomised greedy construction + local search)
+  [GRASP] build 1: RCL+3 fill=True HV 1813183 -> 1813206 | archive -HV=-1813214
+  [GRASP] build 2: RCL+0 fill=False HV 1811848 -> 1811904 | archive -HV=-1813214
+  [GRASP] build 3: RCL+1 fill=False HV 1809181 -> 1809238 | archive -HV=-1813214
+  [GRASP] build 4: RCL+0 fill=False HV 1809181 -> 1810535 | archive -HV=-1813214
+  [GRASP] build 5: RCL+2 fill=True HV 1813183 -> 1813328 | archive -HV=-1813350
+  [GRASP] build 6: RCL+0 fill=False HV 1810514 -> 1810777 | archive -HV=-1813396
+  [GRASP] build 7: RCL+3 fill=False HV 1807849 -> 1807855 | archive -HV=-1813396
+  [GRASP] build 8: RCL+2 fill=False HV 1810542 -> 1810681 | archive -HV=-1813396
+==> [3] GRASP: score (own archive) = -1,813,394 | score (all so far) = -1,814,860 | 60s
+    front: [(0, 1356), (1, 1355), (2, 1354), (3, 1353), (4, 1349), (5, 1347), (6, 1346), (7, 1345), (8, 1343), (9, 1342), (10, 1341), (11, 1334), (13, 1329), (14, 1327), (15, 1325), (16, 1323), (17, 1320), (18, 1314), (19, 1309), (21, 0)]
+
+[4] VARIABLE NEIGHBOURHOOD SEARCH (from the best so far)
+  [VNS] round 10 k=2: HV=1814938 width0=21 archive -HV=-1815019
+  [VNS] round 20 k=3: HV=1814998 width0=21 archive -HV=-1815070
+  [VNS] round 30 k=1: HV=1815159 width0=21 archive -HV=-1815221
+  [VNS] round 40 k=1: HV=1815510 width0=21 archive -HV=-1815648
+  [VNS] round 50 k=1: HV=1815613 width0=21 archive -HV=-1815732
+==> [4] VNS: score (own archive) = -1,816,818 | score (all so far) = -1,816,818 | 60s
+    front: [(1, 1354), (2, 1351), (3, 1346), (4, 1340), (5, 1334), (6, 1321), (7, 1263), (8, 1256), (9, 1225), (10, 1211), (11, 1206), (12, 1176), (13, 1167), (14, 1155), (15, 1142), (16, 1133), (17, 1110), (18, 1101), (19, 1083), (20, 0)]
+==> [5] Combination HC+SA+GRASP+VNS: score (own archive) = -1,816,818 | score (all so far) = -1,816,818 | 0s
+    front: [(1, 1354), (2, 1351), (3, 1346), (4, 1340), (5, 1334), (6, 1321), (7, 1263), (8, 1256), (9, 1225), (10, 1211), (11, 1206), (12, 1176), (13, 1167), (14, 1155), (15, 1142), (16, 1133), (17, 1110), (18, 1101), (19, 1083), (20, 0)]
+
+[6] EVOLUTIONARY ALGORITHM (seeded with HC/SA/GRASP/VNS)
+  [EA] gen 1: best HV=1816704 width0=20 archive -HV=-1816819
+  [EA] gen 5: best HV=1816730 width0=20 archive -HV=-1816852
+  [EA] gen 10: best HV=1816739 width0=20 archive -HV=-1816854
+  [EA] gen 15: best HV=1816749 width0=20 archive -HV=-1816862
+  [EA] gen 20: best HV=1816749 width0=20 archive -HV=-1816874
+  [EA] gen 25: best HV=1816757 width0=20 archive -HV=-1816880
+  [EA] gen 30: best HV=1816758 width0=20 archive -HV=-1816881
+  [EA] gen 35: best HV=1816768 width0=20 archive -HV=-1816883
+  [EA] gen 40: best HV=1816785 width0=20 archive -HV=-1816893
+  [EA] gen 45: best HV=1816794 width0=20 archive -HV=-1816901
+  [EA] gen 50: best HV=1816843 width0=20 archive -HV=-1816918
+  [EA] gen 55: best HV=1816862 width0=20 archive -HV=-1816940
+  [EA] gen 60: best HV=1816872 width0=20 archive -HV=-1816947
+  [EA] gen 65: best HV=1816888 width0=20 archive -HV=-1816959
+  [EA] gen 70: best HV=1816900 width0=20 archive -HV=-1816972
+  [EA] gen 75: best HV=1816901 width0=20 archive -HV=-1816974
+  [EA] gen 80: best HV=1816909 width0=20 archive -HV=-1816980
+  [EA] gen 85: best HV=1816922 width0=20 archive -HV=-1817000
+  [EA] gen 90: best HV=1816934 width0=20 archive -HV=-1817013
+  [EA] gen 95: best HV=1816943 width0=20 archive -HV=-1817017
+  [EA] gen 100: best HV=1816943 width0=20 archive -HV=-1817022
+  [EA] gen 105: best HV=1816955 width0=20 archive -HV=-1817034
+  [EA] gen 110: best HV=1816959 width0=20 archive -HV=-1817037
+  [EA] gen 115: best HV=1816962 width0=20 archive -HV=-1817041
+  [EA] gen 120: best HV=1816979 width0=20 archive -HV=-1817042
+  [EA] gen 125: best HV=1816991 width0=20 archive -HV=-1817055
+  [EA] gen 130: best HV=1816997 width0=20 archive -HV=-1817064
+  [EA] gen 135: best HV=1817007 width0=20 archive -HV=-1817084
+  [EA] gen 140: best HV=1817019 width0=20 archive -HV=-1817092
+  [EA] gen 145: best HV=1817020 width0=20 archive -HV=-1817096
+  [EA] gen 150: best HV=1817049 width0=20 archive -HV=-1817107
+  [EA] gen 155: best HV=1817059 width0=20 archive -HV=-1817117
+  [EA] gen 160: best HV=1817084 width0=20 archive -HV=-1817127
+  [EA] gen 165: best HV=1817093 width0=20 archive -HV=-1817141
+  [EA] gen 170: best HV=1817094 width0=20 archive -HV=-1817152
+  [EA] gen 175: best HV=1817108 width0=20 archive -HV=-1817159
+  [EA] gen 180: best HV=1817121 width0=20 archive -HV=-1817170
+  [EA] gen 185: best HV=1817132 width0=20 archive -HV=-1817188
+  [EA] gen 190: best HV=1817146 width0=20 archive -HV=-1817200
+  [EA] gen 195: best HV=1817152 width0=20 archive -HV=-1817208
+  [EA] gen 200: best HV=1817169 width0=20 archive -HV=-1817218
+  [EA] gen 205: best HV=1817173 width0=20 archive -HV=-1817232
+  [EA] gen 210: best HV=1817184 width0=20 archive -HV=-1817242
+  [EA] gen 215: best HV=1817185 width0=20 archive -HV=-1817246
+  [EA] gen 220: best HV=1817195 width0=20 archive -HV=-1817257
+  [EA] gen 225: best HV=1817198 width0=20 archive -HV=-1817271
+  [EA] gen 230: best HV=1817200 width0=20 archive -HV=-1817271
+  [EA] gen 235: best HV=1817207 width0=20 archive -HV=-1817271
+  [EA] gen 240: best HV=1817214 width0=20 archive -HV=-1817274
+  [EA] gen 245: best HV=1817227 width0=20 archive -HV=-1817281
+  [EA] gen 250: best HV=1817239 width0=20 archive -HV=-1817284
+  [EA] gen 255: best HV=1817251 width0=20 archive -HV=-1817294
+  [EA] gen 260: best HV=1817251 width0=20 archive -HV=-1817306
+  [EA] gen 265: best HV=1817265 width0=20 archive -HV=-1817315
+  [EA] gen 270: best HV=1817276 width0=20 archive -HV=-1817322
+  [EA] gen 275: best HV=1817278 width0=20 archive -HV=-1817340
+  [EA] gen 280: best HV=1817278 width0=20 archive -HV=-1817345
+  [EA] gen 285: best HV=1817287 width0=20 archive -HV=-1817349
+  [EA] gen 290: best HV=1817321 width0=20 archive -HV=-1817367
+  [EA] gen 295: best HV=1817321 width0=20 archive -HV=-1817377
+  [EA] gen 300: best HV=1817338 width0=20 archive -HV=-1817409
+  [EA] gen 305: best HV=1817338 width0=20 archive -HV=-1817413
+  [EA] gen 310: best HV=1817338 width0=20 archive -HV=-1817416
+  [EA] gen 315: best HV=1817352 width0=20 archive -HV=-1817417
+  [EA] gen 320: best HV=1817352 width0=20 archive -HV=-1817418
+  [EA] gen 325: best HV=1817358 width0=20 archive -HV=-1817424
+  [EA] gen 330: best HV=1817362 width0=20 archive -HV=-1817429
+  [EA] gen 335: best HV=1817364 width0=20 archive -HV=-1817432
+  [EA] gen 340: best HV=1817365 width0=20 archive -HV=-1817433
+  [EA] gen 345: best HV=1817376 width0=20 archive -HV=-1817436
+  [EA] gen 350: best HV=1817376 width0=20 archive -HV=-1817441
+  [EA] gen 355: best HV=1817386 width0=20 archive -HV=-1817445
+  [EA] gen 360: best HV=1817390 width0=20 archive -HV=-1817455
+  [EA] gen 365: best HV=1817398 width0=20 archive -HV=-1817462
+  [EA] gen 370: best HV=1817398 width0=20 archive -HV=-1817474
+  [EA] gen 375: best HV=1817403 width0=20 archive -HV=-1817476
+  [EA] gen 380: best HV=1817403 width0=20 archive -HV=-1817480
+  [EA] gen 385: best HV=1817404 width0=20 archive -HV=-1817482
+  [EA] gen 390: best HV=1817418 width0=20 archive -HV=-1817485
+  [EA] gen 395: best HV=1817428 width0=20 archive -HV=-1817494
+  [EA] gen 400: best HV=1817429 width0=20 archive -HV=-1817502
+  [EA] gen 405: best HV=1817432 width0=20 archive -HV=-1817505
+  [EA] gen 410: best HV=1817438 width0=20 archive -HV=-1817508
+  [EA] gen 415: best HV=1817444 width0=20 archive -HV=-1817514
+  [EA] gen 420: best HV=1817456 width0=20 archive -HV=-1817530
+  [EA] gen 425: best HV=1817466 width0=20 archive -HV=-1817535
+  [EA] gen 430: best HV=1817484 width0=20 archive -HV=-1817548
+  [EA] gen 435: best HV=1817486 width0=20 archive -HV=-1817552
+  [EA] gen 440: best HV=1817498 width0=20 archive -HV=-1817556
+  [EA] gen 445: best HV=1817498 width0=20 archive -HV=-1817580
+  [EA] gen 450: best HV=1817499 width0=20 archive -HV=-1817581
+  [EA] gen 455: best HV=1817512 width0=20 archive -HV=-1817582
+  [EA] gen 460: best HV=1817523 width0=20 archive -HV=-1817582
+  [EA] gen 465: best HV=1817523 width0=20 archive -HV=-1817583
+  [EA] gen 470: best HV=1817533 width0=20 archive -HV=-1817583
+  [EA] gen 475: best HV=1817541 width0=20 archive -HV=-1817584
+  [EA] gen 480: best HV=1817541 width0=20 archive -HV=-1817600
+  [EA] gen 485: best HV=1817550 width0=20 archive -HV=-1817603
+  [EA] gen 490: best HV=1817550 width0=20 archive -HV=-1817608
+  [EA] gen 495: best HV=1817553 width0=20 archive -HV=-1817612
+  [EA] gen 500: best HV=1817559 width0=20 archive -HV=-1817614
+  [EA] gen 505: best HV=1817561 width0=20 archive -HV=-1817627
+  [EA] gen 510: best HV=1817576 width0=20 archive -HV=-1817630
+  [EA] gen 515: best HV=1817576 width0=20 archive -HV=-1817638
+  [EA] gen 520: best HV=1817577 width0=20 archive -HV=-1817639
+  [EA] gen 525: best HV=1817577 width0=20 archive -HV=-1817639
+  [EA] gen 530: best HV=1817589 width0=20 archive -HV=-1817641
+  [EA] gen 535: best HV=1817594 width0=20 archive -HV=-1817658
+  [EA] gen 540: best HV=1817609 width0=20 archive -HV=-1817661
+  [EA] gen 545: best HV=1817635 width0=20 archive -HV=-1817692
+  [EA] gen 550: best HV=1817642 width0=20 archive -HV=-1817694
+  [EA] gen 555: best HV=1817648 width0=20 archive -HV=-1817701
+  [EA] gen 560: best HV=1817657 width0=20 archive -HV=-1817709
+  [EA] gen 565: best HV=1817662 width0=20 archive -HV=-1817712
+  [EA] gen 570: best HV=1817663 width0=20 archive -HV=-1817712
+  [EA] gen 575: best HV=1817666 width0=20 archive -HV=-1817715
+  [EA] gen 580: best HV=1817666 width0=20 archive -HV=-1817720
+  [EA] gen 585: best HV=1817670 width0=20 archive -HV=-1817721
+  [EA] gen 590: best HV=1817671 width0=20 archive -HV=-1817722
+  [EA] gen 595: best HV=1817680 width0=20 archive -HV=-1817725
+  [EA] gen 600: best HV=1817680 width0=20 archive -HV=-1817725
+  [EA] gen 605: best HV=1817686 width0=20 archive -HV=-1817727
+  [EA] gen 610: best HV=1817686 width0=20 archive -HV=-1817730
+  [EA] gen 615: best HV=1817702 width0=20 archive -HV=-1817735
+  [EA] gen 620: best HV=1817708 width0=20 archive -HV=-1817739
+  [EA] gen 625: best HV=1817708 width0=20 archive -HV=-1817747
+  [EA] gen 630: best HV=1817708 width0=20 archive -HV=-1817754
+  [EA] gen 635: best HV=1817715 width0=20 archive -HV=-1817755
+  [EA] gen 640: best HV=1817715 width0=20 archive -HV=-1817755
+  [EA] gen 645: best HV=1817715 width0=20 archive -HV=-1817759
+  [EA] gen 650: best HV=1817717 width0=20 archive -HV=-1817774
+  [EA] gen 655: best HV=1817717 width0=20 archive -HV=-1817776
+  [EA] gen 660: best HV=1817717 width0=20 archive -HV=-1817776
+==> [6] Evolutionary Algorithm: score (own archive) = -1,817,776 | score (all so far) = -1,817,776 | 60s
+    front: [(1, 1351), (2, 1343), (3, 1324), (4, 1304), (5, 1277), (6, 1256), (7, 1234), (8, 1206), (9, 1179), (10, 1148), (11, 1129), (12, 1116), (13, 1107), (14, 1100), (15, 1078), (16, 1066), (17, 1042), (18, 1034), (19, 1022), (20, 0)]
+
+[7] NEURO-EVOLUTION (ES evolves an MLP elimination policy)
+  [NE] gen 1: best HV this gen=1814524 overall=1814524 sigma=0.425 archive -HV=-1814529
+  [NE] gen 2: best HV this gen=1815903 overall=1815903 sigma=0.468 archive -HV=-1815905
+  [NE] gen 3: best HV this gen=1814588 overall=1815903 sigma=0.397 archive -HV=-1816050
+  [NE] gen 4: best HV this gen=1815856 overall=1815903 sigma=0.338 archive -HV=-1816050
+  [NE] gen 5: best HV this gen=1815860 overall=1815903 sigma=0.287 archive -HV=-1816050
+  [NE] gen 6: best HV this gen=1815856 overall=1815903 sigma=0.244 archive -HV=-1816050
+  [NE] gen 7: best HV this gen=1814563 overall=1815903 sigma=0.207 archive -HV=-1816053
+  [NE] gen 8: best HV this gen=1814524 overall=1815903 sigma=0.176 archive -HV=-1816053
+  [NE] gen 9: best HV this gen=1813189 overall=1815903 sigma=0.150 archive -HV=-1816053
+  [NE] gen 10: best HV this gen=1814522 overall=1815903 sigma=0.127 archive -HV=-1816053
+  [NE] gen 11: best HV this gen=1815856 overall=1815903 sigma=0.108 archive -HV=-1816053
+  [NE] gen 12: best HV this gen=1815860 overall=1815903 sigma=0.092 archive -HV=-1816053
+  [NE] gen 13: best HV this gen=1814558 overall=1815903 sigma=0.078 archive -HV=-1816053
+  [NE] gen 14: best HV this gen=1814524 overall=1815903 sigma=0.066 archive -HV=-1816053
+  [NE] gen 15: best HV this gen=1814529 overall=1815903 sigma=0.057 archive -HV=-1816053
+  [NE] gen 16: best HV this gen=1815856 overall=1815903 sigma=0.048 archive -HV=-1816053
+  [NE] gen 17: best HV this gen=1814524 overall=1815903 sigma=0.041 archive -HV=-1816053
+  [NE] gen 18: best HV this gen=1814519 overall=1815903 sigma=0.035 archive -HV=-1816053
+  [NE] gen 19: best HV this gen=1814539 overall=1815903 sigma=0.030 archive -HV=-1816053
+  [NE] gen 20: best HV this gen=1814524 overall=1815903 sigma=0.025 archive -HV=-1816053
+  [NE] gen 21: best HV this gen=1814532 overall=1815903 sigma=0.021 archive -HV=-1816053
+  [NE] gen 22: best HV this gen=1813200 overall=1815903 sigma=0.018 archive -HV=-1816053
+  [NE] gen 23: best HV this gen=1815896 overall=1815903 sigma=0.015 archive -HV=-1816053
+  [NE] gen 24: best HV this gen=1815856 overall=1815903 sigma=0.013 archive -HV=-1816053
+  [NE] gen 25: best HV this gen=1813240 overall=1815903 sigma=0.011 archive -HV=-1816053
+  [NE] gen 26: best HV this gen=1814527 overall=1815903 sigma=0.009 archive -HV=-1816053
+  [NE] gen 27: best HV this gen=1814519 overall=1815903 sigma=0.008 archive -HV=-1816053
+  [NE] gen 28: best HV this gen=1814555 overall=1815903 sigma=0.007 archive -HV=-1816053
+  [NE] gen 29: best HV this gen=1814523 overall=1815903 sigma=0.006 archive -HV=-1816053
+  [NE] gen 30: best HV this gen=1814544 overall=1815903 sigma=0.005 archive -HV=-1816053
+  [NE] gen 31: best HV this gen=1813215 overall=1815903 sigma=0.004 archive -HV=-1816053
+  [NE] gen 32: best HV this gen=1814519 overall=1815903 sigma=0.004 archive -HV=-1816053
+  [NE] gen 33: best HV this gen=1814519 overall=1815903 sigma=0.003 archive -HV=-1816053
+  [NE] gen 34: best HV this gen=1813197 overall=1815903 sigma=0.003 archive -HV=-1816053
+  [NE] gen 35: best HV this gen=1814547 overall=1815903 sigma=0.002 archive -HV=-1816053
+  [NE] gen 36: best HV this gen=1814523 overall=1815903 sigma=0.002 archive -HV=-1816053
+  [NE] gen 37: best HV this gen=1814544 overall=1815903 sigma=0.002 archive -HV=-1816053
+  [NE] gen 38: best HV this gen=1815856 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 39: best HV this gen=1814533 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 40: best HV this gen=1814581 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 41: best HV this gen=1815891 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 42: best HV this gen=1814538 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 43: best HV this gen=1814567 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 44: best HV this gen=1814569 overall=1815903 sigma=0.001 archive -HV=-1816053
+  [NE] gen 45: best HV this gen=1814524 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 46: best HV this gen=1813214 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 47: best HV this gen=1814529 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 48: best HV this gen=1814557 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 49: best HV this gen=1814524 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 50: best HV this gen=1813204 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 51: best HV this gen=1814525 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 52: best HV this gen=1813220 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 53: best HV this gen=1813191 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 54: best HV this gen=1814546 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 55: best HV this gen=1814569 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 56: best HV this gen=1815860 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 57: best HV this gen=1814566 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 58: best HV this gen=1815856 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 59: best HV this gen=1814524 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 60: best HV this gen=1814549 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 61: best HV this gen=1815860 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 62: best HV this gen=1815864 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 63: best HV this gen=1814524 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 64: best HV this gen=1814519 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 65: best HV this gen=1814543 overall=1815903 sigma=0.000 archive -HV=-1816053
+  [NE] gen 66: best HV this gen=1814563 overall=1815903 sigma=0.000 archive -HV=-1816053
+==> [7] Neuro-evolution: score (own archive) = -1,816,053 | score (all so far) = -1,818,799 | 90s
+    front: [(0, 1356), (1, 1355), (2, 1354), (3, 1353), (4, 1348), (5, 1346), (6, 1344), (7, 1342), (8, 1340), (9, 1338), (10, 1336), (11, 1334), (12, 1332), (13, 1330), (14, 1328), (15, 1326), (16, 1324), (17, 1319), (18, 1291), (19, 0)]
+
+[8] FINAL: union of every archive, best 20 vectors by exact HSSP
+FINAL SCORE easy: -1,818,799  (20 vectors, 90,654 evaluations) -> /home/claude/torso/results/easy_submission.json
