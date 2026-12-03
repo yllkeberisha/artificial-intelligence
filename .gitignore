@@ -14,3 +14,7 @@ env/
 .env
 .env.*
 !.env.example
+
+# Generated files
+detyra2/guests/problem.cnf
+_to_delete/

@@ -10,6 +10,7 @@ Modeli:
 
 Përdorimi:
   python blocked_queens_astar.py -n 8 -b "[1,1,2,4]" --heuristic h2 --all
+  python blocked_queens_astar.py --asp instance.lp      # formati i ASP-competition
   python blocked_queens_astar.py --compare
   python blocked_queens_astar.py --check-admissible
 """
@@ -141,6 +142,25 @@ def parse_blocked_cells(s: Optional[str], n: int) -> Set[Tuple[int, int]]:
     return {(r - 1, c - 1) for r, c in zip(nums[::2], nums[1::2])}
 
 
+def parse_asp_instance(path: str) -> Tuple[int, Set[Tuple[int, int]]]:
+    """Lexon instancen ne formatin e ASP-competition:
+    num(1). ... num(N).  dhe  block(i,j).  (numerohen nga 1)."""
+    import re
+    text = open(path, encoding="utf-8").read()
+    nums = [int(k) for k in re.findall(r"\bnum\(\s*(\d+)\s*\)", text)]
+    if not nums:
+        raise ValueError("Instanca nuk ka fakte num(k).")
+    n = max(nums)
+    blocked = {(int(i) - 1, int(j) - 1)
+               for i, j in re.findall(r"\bblock\(\s*(\d+)\s*,\s*(\d+)\s*\)", text)}
+    return n, blocked
+
+
+def to_asp(solution: State) -> str:
+    """Zgjidhja si atome queen(i,j). (numerohen nga 1), si ne benchmark."""
+    return " ".join(f"queen({r + 1},{c + 1})." for r, c in enumerate(solution))
+
+
 def random_blocked(n: int, k: int, seed: int) -> Set[Tuple[int, int]]:
     rng = random.Random(seed)
     cells = [(r, c) for r in range(n) for c in range(n)]
@@ -202,6 +222,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Blocked N-Queens me A*")
     p.add_argument("-n", type=int, help="Madhësia e tabelës")
     p.add_argument("-b", type=str, help="Qelizat e bllokuara [r1,c1,r2,c2,...]")
+    p.add_argument("--asp", type=str, help="Skedar instance ne formatin ASP (num/block)")
     p.add_argument("--heuristic", choices=["h1", "h2", "h3"], default="h2")
     p.add_argument("--all", action="store_true", help="Gjej të gjitha zgjidhjet")
     p.add_argument("--block-lines", action="store_true",
@@ -214,14 +235,18 @@ def main() -> None:
         return compare()
     if a.check_admissible:
         return check_admissible()
-    if a.n is None:
-        p.error("-n është i detyrueshëm")
-    s = BlockedQueensAStar(a.n, parse_blocked_cells(a.b, a.n), a.block_lines)
+    if a.asp:
+        n, blocked = parse_asp_instance(a.asp)
+    elif a.n is not None:
+        n, blocked = a.n, parse_blocked_cells(a.b, a.n)
+    else:
+        p.error("jepni -n ose --asp")
+    s = BlockedQueensAStar(n, blocked, a.block_lines)
     sols = s.solve(a.heuristic, a.all)
     print(f"{len(sols)} zgjidhje | heuristika={a.heuristic} | "
           f"zgjeruar={s.expanded} gjeneruar={s.generated}")
     for i, sol in enumerate(sols, 1):
-        print(f"Zgjidhja {i}:")
+        print(f"Zgjidhja {i}: {to_asp(sol)}")
         s.print_solution(sol)
 
 

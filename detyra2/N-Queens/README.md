@@ -23,9 +23,14 @@ Në barazim të `f`, A* zgjedh gjendjen më të thellë (`-g` në heap). Pa kët
 ```bash
 python blocked_queens_astar.py -n 8 -b "[1,1,2,4]" --heuristic h2 --all   # rreshtat/kolonat numërohen nga 1
 python blocked_queens_astar.py -n 8 --block-lines
+python blocked_queens_astar.py --asp example_instance.lp --all   # instancë në formatin e benchmark-ut
 python blocked_queens_astar.py --compare            # tabela krahasuese
 python blocked_queens_astar.py --check-admissible   # kontroll empirik h <= h*
 ```
+
+### Formati i benchmark-ut (ASP-competition)
+
+Me `--asp` programi lexon instancat në formatin zyrtar: `num(1). ... num(N).` për madhësinë dhe `block(i,j).` për qelizat e bllokuara (numërohen nga 1). Zgjidhja shtypet edhe si atome `queen(i,j).`. Për shembullin e faqes (`example_instance.lp`) programi jep `queen(1,3). queen(2,1). queen(3,4). queen(4,2).`, që përputhet me zgjidhjen e dhënë në benchmark.
 
 ## Tri heuristikat
 

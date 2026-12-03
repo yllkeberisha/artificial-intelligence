@@ -40,7 +40,7 @@ Ky projekt e modelon problemin si **CSP (Constraint Satisfaction Problem)** dhe 
 3. **Propagimi i kafazeve**: për çdo kafaz llogariten të gjitha kombinimet e shifrave të ndryshme që japin shumën e kërkuar. Një vlerë mbetet në domainin e një qelize vetëm nëse ndodhet në një kombinim valid që mund t'u caktohet qelizave të mbetura.
    *Shembull:* kafaz me 2 qeliza dhe shumë 17 → domaini i të dyja qelizave bëhet `{8, 9}`.
 
-4. **Rregulli i 45-ës (innies)**: shuma e çdo rreshti, kolone ose kutie është 45. Kafazet që ndodhen krejt brenda një njësie e kanë shumën të njohur, prandaj qelizat e tjera të njësisë duhet të japin `45 − (shuma e atyre kafazeve)`. Këto qeliza trajtohen si një "kafaz virtual" me të njëjtin propagim. Kjo teknikë e zvogëloi kërkimin rreth 40 herë (nga 3 557 në 90 nyje).
+4. **Rregulli i 45-ës (innies)**: shuma e çdo rreshti, kolone ose kutie është 45. Kafazet që ndodhen krejt brenda një njësie e kanë shumën të njohur, prandaj qelizat e tjera të njësisë duhet të japin `45 − (shuma e atyre kafazeve)`. Këto qeliza trajtohen si një "kafaz virtual" me të njëjtin propagim. Në shembullin e dhënë kjo teknikë e zvogëlon kërkimin rreth 37 herë (nga 2 627 në 71 nyje).
 
 5. **Naked singles**: qeliza me një vlerë të vetme në domain trajtohet si e caktuar dhe propagohet menjëherë.
 
