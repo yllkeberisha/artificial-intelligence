@@ -1,0 +1,266 @@
+[
+  {
+    "side": "E Bardha",
+    "algorithm": "MiniMax",
+    "depth": 1,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1013,
+    "nodes": 9,
+    "leaves": 8,
+    "cutoffs": 0,
+    "time_ms": 3.07,
+    "pv_san": [
+      "Qxd5"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "Alpha-Beta",
+    "depth": 1,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1013,
+    "nodes": 9,
+    "leaves": 8,
+    "cutoffs": 0,
+    "time_ms": 3.67,
+    "pv_san": [
+      "Qxd5"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "MiniMax",
+    "depth": 2,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1007,
+    "nodes": 214,
+    "leaves": 205,
+    "cutoffs": 0,
+    "time_ms": 59.47,
+    "pv_san": [
+      "Qxd5",
+      "g5"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "Alpha-Beta",
+    "depth": 2,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1007,
+    "nodes": 25,
+    "leaves": 16,
+    "cutoffs": 7,
+    "time_ms": 6.22,
+    "pv_san": [
+      "Qxd5",
+      "g5"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "MiniMax",
+    "depth": 3,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1059,
+    "nodes": 4547,
+    "leaves": 4333,
+    "cutoffs": 0,
+    "time_ms": 1380.07,
+    "pv_san": [
+      "Qxd5",
+      "f6",
+      "Qf7+"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "Alpha-Beta",
+    "depth": 3,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1059,
+    "nodes": 140,
+    "leaves": 115,
+    "cutoffs": 13,
+    "time_ms": 27.0,
+    "pv_san": [
+      "Qxd5",
+      "f6",
+      "Qf7+"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "MiniMax",
+    "depth": 4,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1005,
+    "nodes": 109986,
+    "leaves": 105440,
+    "cutoffs": 0,
+    "time_ms": 30038.27,
+    "pv_san": [
+      "Qxd5",
+      "f5",
+      "Qe5+",
+      "Kh6"
+    ]
+  },
+  {
+    "side": "E Bardha",
+    "algorithm": "Alpha-Beta",
+    "depth": 4,
+    "best_move_uci": "f3d5",
+    "best_move_san": "Qxd5",
+    "score_cp": 1005,
+    "nodes": 526,
+    "leaves": 324,
+    "cutoffs": 168,
+    "time_ms": 121.59,
+    "pv_san": [
+      "Qxd5",
+      "f5",
+      "Qe5+",
+      "Kh6"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "MiniMax",
+    "depth": 1,
+    "best_move_uci": "d5f3",
+    "best_move_san": "Qxf3+",
+    "score_cp": -1000,
+    "nodes": 29,
+    "leaves": 28,
+    "cutoffs": 0,
+    "time_ms": 7.51,
+    "pv_san": [
+      "Qxf3+"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "Alpha-Beta",
+    "depth": 1,
+    "best_move_uci": "d5f3",
+    "best_move_san": "Qxf3+",
+    "score_cp": -1000,
+    "nodes": 29,
+    "leaves": 28,
+    "cutoffs": 0,
+    "time_ms": 7.56,
+    "pv_san": [
+      "Qxf3+"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "MiniMax",
+    "depth": 2,
+    "best_move_uci": "d5g5",
+    "best_move_san": "Qg5+",
+    "score_cp": 47,
+    "nodes": 508,
+    "leaves": 479,
+    "cutoffs": 0,
+    "time_ms": 155.71,
+    "pv_san": [
+      "Qg5+",
+      "Kf1"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "Alpha-Beta",
+    "depth": 2,
+    "best_move_uci": "d5g5",
+    "best_move_san": "Qg5+",
+    "score_cp": 47,
+    "nodes": 90,
+    "leaves": 61,
+    "cutoffs": 25,
+    "time_ms": 21.75,
+    "pv_san": [
+      "Qg5+",
+      "Kf1"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "MiniMax",
+    "depth": 3,
+    "best_move_uci": "d5d4",
+    "best_move_san": "Qxd4",
+    "score_cp": -267,
+    "nodes": 12720,
+    "leaves": 12212,
+    "cutoffs": 0,
+    "time_ms": 3607.16,
+    "pv_san": [
+      "Qxd4",
+      "Kh3",
+      "Qxf2"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "Alpha-Beta",
+    "depth": 3,
+    "best_move_uci": "d5d4",
+    "best_move_san": "Qxd4",
+    "score_cp": -267,
+    "nodes": 661,
+    "leaves": 557,
+    "cutoffs": 61,
+    "time_ms": 178.9,
+    "pv_san": [
+      "Qxd4",
+      "Kh3",
+      "Qxf2"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "MiniMax",
+    "depth": 4,
+    "best_move_uci": "d5d4",
+    "best_move_san": "Qxd4",
+    "score_cp": -82,
+    "nodes": 289748,
+    "leaves": 277028,
+    "cutoffs": 0,
+    "time_ms": 87162.33,
+    "pv_san": [
+      "Qxd4",
+      "Kh3",
+      "Qd7+",
+      "Qf5"
+    ]
+  },
+  {
+    "side": "E Zeza",
+    "algorithm": "Alpha-Beta",
+    "depth": 4,
+    "best_move_uci": "d5d4",
+    "best_move_san": "Qxd4",
+    "score_cp": -82,
+    "nodes": 1929,
+    "leaves": 1132,
+    "cutoffs": 690,
+    "time_ms": 434.99,
+    "pv_san": [
+      "Qxd4",
+      "Kh3",
+      "Qd7+",
+      "Qf5"
+    ]
+  }
+]
