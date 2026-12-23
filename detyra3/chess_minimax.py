@@ -271,7 +271,7 @@ def minimax(board: chess.Board, depth: int, ply: int, stats: Stats) -> tuple[flo
 
 def alphabeta(board: chess.Board, depth: int, alpha: float, beta: float,
               ply: int, stats: Stats) -> tuple[float, list[chess.Move]]:
-    """MiniMax me Alpha-Beta pruning (fail-hard)."""
+    """MiniMax me Alpha-Beta pruning (fail-soft)."""
     stats.nodes += 1
     if is_draw(board):
         stats.leaves += 1
