@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniMax dhe Alpha-Beta</title>
+<meta name="claude:search" content="Faqe interaktive në shqip për MiniMax dhe Alpha-Beta Pruning në një pozicion shahu. Zgjidhet radha dhe thellësia, luhen lëvizjet e PV-së në tabelë dhe krahasohen nyjet e koha. Ka edhe një pemë që tregon prerjen hap pas hapi. Interactive chess minimax and alpha-beta visualizer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1013);--ink:light-dark(#24121a,#fbeef0);--mute:light-dark(#6b4b57,#cfaab4);--dark:light-dark(#a8324a,#98304a);--light:light-dark(#f8dfe1,#e9c3c8);--band:light-dark(#fbeced,#2a171d);--gold:#f2c230;--line:light-dark(#e5c3c8,#53303a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(20px,4vw,52px) max(16px,calc(50vw - 560px))}
+h1,h2{font-weight:800;line-height:1.05;margin:0 0 .4em;text-wrap:balance}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(26px,4vw,34px)}
+p{margin:0 0 1em;max-width:62ch}
+button{font:500 17px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:0 15px;border:1.5px solid var(--dark);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--dark);color:#fff}button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
+#board{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden}
+#board>i{position:absolute;width:12.5%;height:12.5%;font:500 13px "Alegreya Sans",sans-serif;padding:1px 4px}
+#board>i.hit::after{content:"";position:absolute;inset:0;background:var(--gold);opacity:.75}
+#board>svg{position:absolute;width:12.5%;height:12.5%;transition:left .45s,bottom .45s,opacity .3s;padding:1%}
+.best{font-weight:800;font-size:clamp(46px,8vw,68px);line-height:1}
+#note{min-height:3em}
+.bar{margin-bottom:12px}.bar div{display:flex;justify-content:space-between}.bar b{font-weight:800}
+.bar u{display:block;height:20px;min-width:3px;border-radius:3px;background:var(--dark);transition:width .4s}.bar.ab u{background:var(--gold)}
+#pv button{padding:0 11px}
+</style>
+<section><h1>Cila është lëvizja më e mirë?</h1>
+<div class="top"><div><div id="board" role="img" aria-label="Tabela e shahut"></div></div>
+<div>
+<div class="row" id="sides"><button data-s="w">Luan e bardha</button><button data-s="b">Luan e zeza</button></div>
+<div class="row" id="depths"><span>Thellësia</span></div>
+<div class="best" id="best"></div><p id="score"></p><p id="note"></p>
+<div class="row" id="pv"></div>
+<div class="row"><button id="prev">Prapa</button><button id="play" class="go">Luaj lëvizjet</button><button id="next">Para</button></div>
+</div></div></section>
+<style>.cmp{background:var(--band)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,4vw,48px)}h3{margin:0 0 10px;font-size:20px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 4px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tr.on td{font-weight:800}tr.on td:first-child{box-shadow:inset 0 -3px var(--gold)}</style>
+<section class="cmp"><h2 id="claim"></h2><p>Të dy algoritmet japin të njëjtën lëvizje. Ndryshon vetëm sa punë bëjnë.</p>
+<div class="two"><div><h3>Nyje të kontrolluara</h3><div id="nodes"></div></div><div><h3>Koha</h3><div id="time"></div></div></div>
+<table><thead><tr><th>Thellësia</th><th>MiniMax</th><th>Alpha-Beta</th><th>Ulja</th></tr></thead><tbody id="tb"></tbody></table></section>
+<style>#tree{width:100%;max-width:760px;display:block;margin:0 auto}#tree text{font:800 25px "Alegreya Sans",sans-serif;text-anchor:middle;dominant-baseline:central}#tree .lv{font-size:23px;font-weight:500;text-anchor:start;fill:var(--mute)}#say{min-height:4.6em;font-size:19px}</style>
+<section><h2>Si i pret degët Alpha-Beta</h2>
+<p>Shembull i vogël. E bardha merr më të madhen, e zeza më të voglën.</p>
+<svg id="tree" viewBox="0 0 700 350" role="img" aria-label="Pema e lojës"></svg>
+<p id="say" aria-live="polite"></p><div class="row"><button id="tp">Prapa</button><button id="tn" class="go">Hapi tjetër</button></div></section>
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('en-US'),ms=t=>t<1000?t.toFixed(1)+' ms':(t/1000).toFixed(1)+' s';
+const NOTES={'w Qxd5':'Mbretëresha e zezë në d5 nuk mbrohet nga askush, prandaj e bardha e merr falas.',
+'b Qxf3+':'Duket sikur fiton mbretëreshën, por kjo thellësi nuk e sheh që mbreti ia kthen me Kxf3.',
+'b Qg5+':'Tani e sheh që Qxf3+ është vetëm këmbim, prandaj jep shah dhe e ruan mbretëreshën.',
+'b Qxd4':'E zeza fiton ushtarin në d4 dhe e largon mbretëreshën nga këmbimi.'};
+const SH={k:'<path d="M20 5v9M15.500 9h9"/><path d="M20 14c-4 0-5 4-5 6-5-4-11-1-9 5 1 4 4 5 5 8h18c1-3 4-4 5-8 2-6-4-9-9-5 0-2-1-6-5-6z"/><path d="M10 33h20v4H10z"/>',
+q:'<path d="M7 13l5 11 2-14 6 13 6-13 2 14 5-11-4 20H11z"/><circle cx="7" cy="11" r="2.300"/><circle cx="14" cy="8" r="2.300"/><circle cx="26" cy="8" r="2.300"/><circle cx="33" cy="11" r="2.300"/><path d="M10 33h20v4H10z"/>',
+p:'<circle cx="20" cy="13" r="5.500"/><path d="M16 18h8c0 6 5 9 5 15H11c0-6 5-9 5-15z"/><path d="M9 33h22v4H9z"/>'};
+const draw=c=>{const k=c.toLowerCase(),w=c!==k;return `<g fill="${w?'#fff':'#24121a'}" stroke="${w?'#24121a':'#fff'}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${SH[k]||`<text x="20" y="30" text-anchor="middle" font-size="28">${c.toUpperCase()}</text>`}</g>`};
+let side='b',depth=4,step=0,timer=0;
+const bd=$('board');let sq='';
+for(let i=0;i<64;i++){const f=i%8,r=i>>3,dk=(f+r)%2===0;sq+=`<i data-q="${i}" style="left:${f*12.5}%;bottom:${r*12.5}%;font-style:normal;background:var(--${dk?'dark':'light'});color:${dk?'#fff':'#7c1f34'}">${f===0?r+1:''}${r===0?`<span style="position:absolute;right:4px;bottom:0">${'abcdefgh'[f]}</span>`:''}</i>`}
+bd.innerHTML=sq;
+const cur=()=>D[side][depth];
+function pieces(){bd.querySelectorAll('svg').forEach(e=>e.remove());for(const [id,[q,c]] of Object.entries(cur().snaps[0]))bd.insertAdjacentHTML('beforeend',`<svg data-id="${id}" data-c="${c}" viewBox="0 0 40 40" style="left:${q%8*12.5}%;bottom:${(q>>3)*12.5}%">${draw(c)}</svg>`)}
+function show(){const R=cur(),S=R.snaps[step],m=step?R.moves[step-1]:[];
+bd.querySelectorAll('svg').forEach(e=>{const p=S[e.dataset.id];e.style.opacity=p?1:0;if(p){e.style.left=p[0]%8*12.5+'%';e.style.bottom=(p[0]>>3)*12.5+'%';if(e.dataset.c!==p[1]){e.dataset.c=p[1];e.innerHTML=draw(p[1])}}});
+bd.querySelectorAll('i').forEach(e=>e.classList.toggle('hit',m.includes(+e.dataset.q)));
+$('pv').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===step));
+$('prev').disabled=step===0;$('next').disabled=step===R.pv.length}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='Luaj lëvizjet'}
+function bars(id,a,b,f){$(id).innerHTML=[['MiniMax',a,''],['Alpha-Beta',b,' ab']].map(([n,v,c])=>`<div class="bar${c}"><div><span>${n}</span><b>${f(v)}</b></div><u style="width:${v/Math.max(a,b)*100}%"></u></div>`).join('')}
+function render(){stop();step=0;const R=cur();
+$('sides').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===side));
+$('depths').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===depth));
+$('best').textContent=R.best;$('score').textContent=`Vlerësimi ${R.scoreText}, ${R.score>0?'më mirë për të bardhën':R.score<0?'më mirë për të zezën':'barazim'}`;
+$('note').textContent=NOTES[side+' '+R.best]||'';
+$('pv').innerHTML='<button data-i="0">Fillimi</button>'+R.pv.map((s,i)=>`<button data-i="${i+1}">${s}</button>`).join('');
+const cut=r=>100*(1-r.ab.nodes/r.mm.nodes);
+$('claim').textContent=R.ab.nodes<R.mm.nodes?`Alpha-Beta kontrollon ${cut(R).toFixed(1)}% më pak nyje`:'Në thellësinë 1 nuk ka çka të pritet';
+bars('nodes',R.mm.nodes,R.ab.nodes,fmt);bars('time',R.mm.time,R.ab.time,ms);
+$('tb').innerHTML=Object.entries(D[side]).map(([d,r])=>`<tr${+d===depth?' class="on"':''}><td>${d}</td><td>${fmt(r.mm.nodes)}</td><td>${fmt(r.ab.nodes)}</td><td>${cut(r).toFixed(1)}%</td></tr>`).join('');
+pieces();show()}
+$('depths').insertAdjacentHTML('beforeend',Object.keys(D.w).map(d=>`<button data-d="${d}">${d}</button>`).join(''));
+$('sides').onclick=e=>{const s=e.target.dataset.s;if(s){side=s;render()}};
+$('depths').onclick=e=>{const d=e.target.dataset.d;if(d){depth=+d;render()}};
+$('pv').onclick=e=>{const i=e.target.dataset.i;if(i!=null){stop();step=+i;show()}};
+$('prev').onclick=()=>{stop();step--;show()};$('next').onclick=()=>{stop();step++;show()};
+$('play').onclick=()=>{if(timer)return stop();if(step===cur().pv.length)step=0;show();$('play').textContent='Ndalo';timer=setInterval(()=>{step++;show();if(step>=cur().pv.length)stop()},1100)};
+render();
+// Pema shembull: r=rrënja (MAX), a/b=MIN, c..f=MAX, 1..8=gjethet
+const P={r:[380,40],a:[220,130],b:[540,130],c:[140,220],d:[300,220],e:[460,220],f:[620,220],1:[105,310],2:[175,310],3:[265,310],4:[335,310],5:[425,310],6:[495,310],7:[585,310],8:[655,310]};
+const E=[['r','a'],['r','b'],['a','c'],['a','d'],['b','e'],['b','f'],['c',1],['c',2],['d',3],['d',4],['e',5],['e',6],['f',7],['f',8]];
+const T=[[{},[],'Shtyp "Hapi tjetër". Gjethet kontrollohen nga e majta në të djathtë.'],
+[{1:2,2:7,c:7},[],'Dy gjethet e para janë 2 dhe 7. Këtu zgjedh e bardha, prandaj merr 7.'],
+[{a:'≤7'},[],'Një nivel më lart zgjedh e zeza. Ajo e ka 7 të sigurt, pra beta = 7.'],
+[{3:9,d:'≥9'},[],'Gjethja tjetër është 9. E bardha këtu do të merrte 9 ose më shumë.'],
+[{4:'?',a:7},[4],'Prerje! E zeza e ka 7 dhe nuk e zgjedh kurrë degën me 9 e më shumë. Gjethja tjetër nuk kontrollohet.'],
+[{r:'≥7'},[],'E bardha në majë e ka 7 të sigurt, pra alpha = 7.'],
+[{5:1,6:3,e:3,b:'≤3'},[],'Në të djathtë dalin 1 dhe 3. E bardha merr 3, prandaj e zeza ka 3 ose më pak.'],
+[{f:'?',7:'?',8:'?'},['f',7,8],'Prerje! E bardha e ka 7, prandaj nuk shkon kurrë te një degë me 3 ose më pak. E gjithë dega hiqet.'],
+[{r:7},[],'Rezultati është 7. U kontrolluan vetëm 5 nga 8 gjethet, dhe MiniMax do të jepte po ashtu 7.']];
+let t=0;
+function tree(){const V={},X=new Set();for(let i=0;i<=t;i++){Object.assign(V,T[i][0]);T[i][1].forEach(x=>X.add(String(x)))}
+const now=new Set(Object.keys(T[t][0]));
+$('tree').innerHTML=[['Max',40],['Min',130],['Max',220]].map(([s,y])=>`<text class="lv" x="4" y="${y}">${s}</text>`).join('')+E.map(([u,v])=>{const x=X.has(String(v));return `<line x1="${P[u][0]}" y1="${P[u][1]}" x2="${P[v][0]}" y2="${P[v][1]}" stroke="var(--${x?'line':'ink'})" stroke-width="${x?2:2.5}" ${x?'stroke-dasharray="5 6"':''}/>`}).join('')+Object.entries(P).map(([k,[x,y]])=>{const cut=X.has(k),mn=k==='a'||k==='b',leaf=+k>0;const fill=cut?'var(--bg)':mn?'#24121a':leaf?'#f8dfe1':'#fff',ink=cut?'var(--mute)':mn?'#fff':'#24121a';return `<circle cx="${x}" cy="${y}" r="32" fill="${fill}" stroke="${cut?'var(--line)':now.has(k)?'#f2c230':'#a8324a'}" stroke-width="${now.has(k)&&!cut?6:2.5}"/><text x="${x}" y="${y}" fill="${ink}">${V[k]??''}</text>`}).join('');
+$('say').textContent=T[t][2];$('tp').disabled=t===0;$('tn').textContent=t===T.length-1?'Nga fillimi':'Hapi tjetër'}
+$('tn').onclick=()=>{t=(t+1)%T.length;tree()};$('tp').onclick=()=>{t--;tree()};tree();
+}
+</script></body></html>

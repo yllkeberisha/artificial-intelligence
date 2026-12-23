@@ -32,6 +32,9 @@ Pozita analizohet në dy skenarë: **e Bardha në lëvizje** (`w`) dhe **e Zeza 
 | `results/RESULTS.md` | Tabelat me rezultatet e matura |
 | `results/results.json` | Rezultatet e papërpunuara |
 | `results/nodes.png`, `results/time.png` | Grafikët e krahasimit |
+| `visualize.py`, `demo_template.html` | Gjenerimi i faqes interaktive nga `results.json` |
+| `results/demo.html` | Faqja interaktive (hapet direkt në shfletues) |
+| `results/demo-*.png` | Pamjet nga faqja interaktive |
 
 ## Ekzekutimi
 
@@ -41,6 +44,7 @@ pip install -r requirements.txt
 python chess_minimax.py                  # të dy skenarët, thellësitë 1..4, të dy algoritmet
 python chess_minimax.py --max-depth 3    # më shpejt
 python chess_minimax.py --side b --depth 4 --algo alphabeta
+python visualize.py --open               # krijon dhe hap faqen interaktive
 ```
 
 Benchmark-u i plotë zgjat rreth 2 minuta, pothuajse e gjithë koha shkon te MiniMax në thellësinë 4.
@@ -156,6 +160,22 @@ Kjo tregon pse thellësia më e madhe jep vendime më të besueshme, edhe pse ku
 - Te **Alpha-Beta** rritja është shumë më e butë: ×3–7 për nivel. Në thellësinë 4 ajo shqyrton më pak nyje se MiniMax në thellësinë 3.
 - Në **thellësinë 1** nuk ka përfitim, sepse çdo lëvizje e rrënjës duhet vlerësuar njëherë dhe nuk ka nivel më të thellë për t'u prerë.
 - Përfitimi rritet me thellësinë: ulja e nyjeve shkon nga 82–88% në d = 2 deri në mbi 99% në d = 4.
+
+## Demo interaktive
+
+Faqja `results/demo.html` i shfaq rezultatet e ruajtura në `results/results.json`. Llogaritjet bëhen në Python, faqja vetëm i paraqet.
+
+**Lëvizja më e mirë dhe PV.** Zgjidhet lojtari dhe thellësia, pastaj variacioni kryesor luhet hap pas hapi në tabelë. Në foto: e Zeza në lëvizje, thellësia 4, pas `1... Qxd4`.
+
+![Lëvizja më e mirë për të Zezën në thellësinë 4](results/demo-lojtari-zi.png)
+
+**Krahasimi i algoritmeve.** Nyjet dhe koha për të Zezën në thellësinë 4.
+
+![Krahasimi i MiniMax dhe Alpha-Beta](results/demo-krahasimi.png)
+
+**Si funksionon prerja.** Shembull i vogël ilustrues, jo nga pozita e shahut. Degët me `?` nuk kontrollohen, sepse nuk mund ta ndryshojnë rezultatin.
+
+![Prerja e degëve me Alpha-Beta](results/demo-prerja.png)
 
 ## Përfundimi
 
